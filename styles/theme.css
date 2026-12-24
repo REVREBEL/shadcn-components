@@ -1,0 +1,603 @@
+/* styles/theme.css */
+
+:root {
+
+  /* Core Primaries */
+  --background: oklch(0.9659 0.0065 208.7829);
+  --foreground: oklch(0.3373 0.0925 258.52);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.3373 0.0925 258.52);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.3373 0.0925 258.52);
+  --primary: oklch(0.3373 0.0925 258.52);
+  --primary-foreground: oklch(0.8463 0.0383 219.9626);
+  --secondary: oklch(66.27% 0.114 206.9);
+  --secondary-foreground: oklch(84% 0.14 85.21);
+  --muted: oklch(0.8463 0.0383 219.9626);
+  --muted-foreground: oklch(0.9659 0.0065 208.7829);
+
+  /* Core Primaries */
+  --accent: oklch(0.717 0.1537 37.7036);
+  --accent-foreground: oklch(1 0 0);
+  --destructive: oklch(0.6254 0.1812 27.1628);
+  --destructive-foreground: oklch(1 0 0);
+  --border: oklch(0.3373 0.0925 258.52);
+  --input: oklch(0.8463 0.0383 219.9626);
+  --ring: oklch(0.3373 0.0925 258.52);
+
+  /* Charts */
+  --chart-1: oklch(0.83 0.04 219.35);
+  --chart-2: oklch(0.84 0.14 85.21);
+  --chart-3: oklch(0.66 0.18 44.73);
+  --chart-4: oklch(0.55 0.21 32);
+  --chart-5: oklch(0.45 0.14 340.21);
+  --chart-6: oklch(52% 0.1 230.09);
+  --chart-7: oklch(65% 0.12 219.43);
+  --chart-8: oklch(78% 0.11 195.12);
+
+  /* Sidebar */
+  --sidebar: oklch(0.9659 0.0065 208.7829);
+  --sidebar-foreground: oklch(0.3373 0.0925 258.52);
+  --sidebar-primary: oklch(0.3373 0.0925 258.52);
+  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-accent: oklch(0.8463 0.0383 219.9626);
+  --sidebar-accent-foreground: oklch(0.3373 0.0925 258.52);
+  --sidebar-border: oklch(0.3373 0.0925 258.52);
+  --sidebar-ring: oklch(0.3373 0.0925 258.52);
+
+
+  /* Radius */
+  --radius: 0.1rem;
+  --radius-xs: calc(var(--radius) * 0.25);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-round: 100rem;
+  --image-radius: 0.25rem;
+
+  --tracking-normal: 0em;
+  --spacing: 0.25rem;
+
+
+  --link: var(--cyan);
+  --link-inverse: var(--frost);
+  --navlink-light: var(--light-1);
+  --navlink-dark: var(--dark-1);
+
+  --state-success: var(--cyan);
+  --state-alert: var(--red);
+  --state-alert-inverse: var(--primary-inverse);
+  --state-error: var(--red);
+  --state-warning: var(--yellow);
+  --state-disabled: var(--grey-2);
+
+  --social-email: var(--primary);
+  --social-instagram: var(--red);
+  --social-linkedin: var(--teal);
+  --social-facebook: var(--purple);
+  --social-x: var(--aqua);
+  --social-github: var(--grey-2);
+  --social-google: var(--orange);
+  --social-blog: var(--yellow);
+  --social-youtube: var(--red-700, var(--red));
+
+  --transparent: transparent;
+  --white: var(--white);
+  --black: var(--black);
+
+  --border-button: 0.2rem;
+  --border-card: 0.2rem;
+
+  /* ======================================================================
+     BUTTONS (base collection)
+     ====================================================================== */
+
+  --button-font-weight: 700;
+  --button-line-height: 1;
+  --button-letter-spacing: 0.05em;
+
+  --button-sm-font-size: 0.85rem;
+  --button-sm-radius: 1.25px;
+  --button-sm-border-width: 2px;
+  --button-sm-padding-top: 0.8rem;
+  --button-sm-padding-bottom: 0.75rem;
+  --button-sm-padding-inline: 1rem;
+
+  --button-md-font-size: 1rem;
+  --button-md-radius: 2px;
+  --button-md-border-width: 3px;
+  --button-md-padding-top: 1.1rem;
+  --button-md-padding-bottom: 1rem;
+  --button-md-padding-inline: 1.15rem;
+
+  --button-lg-font-size: 1.15rem;
+  --button-lg-radius: 0px;
+  --button-lg-border-width: 3px;
+  --button-lg-padding-top: 1.25rem;
+  --button-lg-padding-bottom: 1.25rem;
+  --button-lg-padding-inline: 1.75rem;
+
+  /* ======================================================================
+     SIZE — scale, gaps, radius
+     ====================================================================== */
+
+  --size-0_25x: 0.25rem;
+  --size-0_5x: 0.5rem;
+  --size-0_75x: 0.75rem;
+  --size-1x: 1rem;
+  --size-1_25x: 1.25rem;
+  --size-1_5x: 1.5rem;
+  --size-1_75x: 1.75rem;
+  --size-2x: 2rem;
+  --size-3x: 3rem;
+  --size-4x: 4rem;
+  --size-5x: 5rem;
+  --size-6x: 6rem;
+  --size-7x: 7rem;
+  --size-8x: 8rem;
+
+  --gap-xxs: var(--size-0_5x);
+  --gap-xs: var(--size-1x);
+  --gap-sm: var(--size-2x);
+  --gap-md: var(--size-3x);
+  --gap-lg: var(--size-4x);
+  --gap-xl: var(--size-5x);
+  --gap-xxl: var(--size-6x);
+
+  --page-padding-block: var(--size-3x);
+  --page-padding-inline: var(--size-4x);
+  --section-padding-block: var(--size-8x);
+
+  --spacing-xxs: 0.5rem;
+  --spacing-xs: 1rem;
+  --spacing-sm: 2rem;
+  --spacing-md: 3rem;
+  --spacing-lg: 4rem;
+  --spacing-xl: 6rem;
+  --spacing-xxl: 8rem;
+
+/* ======================================================================
+    SIZE — widths & containers
+    ====================================================================== */
+
+  --max-width-xxl: 1820px;
+  --max-width-xl: 1720px;
+  --max-width-lg: 1600px;
+  --max-width-md: 1440px;
+  --max-width-base: 1280px;
+  --max-width-sm: 1150px;
+  --max-width-xs: 900px;
+  --max-width-xxs: 12px;
+
+  --max-size-xs: 60%;
+
+  --width-xxl: 70rem;
+  --width-xl: 60rem;
+  --width-lg: 50rem;
+  --width-base: 40rem;
+  --width-sm: 35rem;
+  --width-xs: 25rem;
+  --width-xxs: 12rem;
+  --width-full: 100%;
+  --width-three-quarters: 75%;
+  --width-half: 50%;
+  --width-quarter: 25%;
+
+  --container-xl: 1600px;
+  --container-lg: 1440px;
+  --container-md: 1200px;
+  --container-sm: 1000px;
+
+  --icon-xxl: 3.75rem;
+  --icon-xl: 3.5rem;
+  --icon-lg: 3.25rem;
+  --icon-md: 2.75rem;
+  --icon-base: 2.5rem;
+  --icon-sm: 2.25rem;
+  --icon-xs: 2rem;
+  --icon-xxs: 1.5rem;
+
+  --line-height-xxl: 2;
+  --line-height-xl: 1.75;
+  --line-height-lg: 1.5;
+  --line-height-md: 1.25;
+  --line-height-base: 1.15;
+  --line-height-sm: 0.75;
+  --line-height-xs: 0.95;
+  --line-height-xxs: 0.85;
+
+/* ======================================================================
+    BASE — SVG/icon recolor filters (filter: var(--filter-teal))
+    ====================================================================== */
+
+  --filter-primary: invert(17%) sepia(24%) saturate(2415%) hue-rotate(185deg) brightness(103%) contrast(98%);
+  --filter-light: invert(99%) sepia(49%) saturate(197%) hue-rotate(239deg) brightness(113%) contrast(96%);
+  --filter-dark: invert(17%) sepia(24%) saturate(2415%) hue-rotate(185deg) brightness(103%) contrast(98%);
+  --filter-teal: invert(26%) sepia(80%) saturate(2128%) hue-rotate(169deg) brightness(93%) contrast(97%);
+  --filter-cyan: invert(60%) sepia(83%) saturate(5082%) hue-rotate(155deg) brightness(97%) contrast(101%);
+  --filter-aqua: invert(81%) sepia(41%) saturate(374%) hue-rotate(123deg) brightness(84%) contrast(92%);
+  --filter-powder: invert(90%) sepia(15%) saturate(576%) hue-rotate(162deg) brightness(92%) contrast(89%);
+  --filter-yellow: invert(95%) sepia(17%) saturate(4211%) hue-rotate(309deg) brightness(113%) contrast(96%);
+  --filter-orange: invert(64%) sepia(13%) saturate(3377%) hue-rotate(323deg) brightness(99%) contrast(92%);
+  --filter-red: invert(53%) sepia(85%) saturate(4480%) hue-rotate(335deg) brightness(94%) contrast(86%);
+  --filter-purple: invert(34%) sepia(17%) saturate(1564%) hue-rotate(277deg) brightness(92%) contrast(89%);
+  --filter-frost: invert(99%) sepia(2%) saturate(551%) hue-rotate(144deg) brightness(99%) contrast(95%);
+  --filter-grey-1: invert(77%) sepia(0%) saturate(523%) hue-rotate(135deg) brightness(89%) contrast(90%);
+  --filter-grey-2: invert(31%) sepia(51%) saturate(6%) hue-rotate(315deg) brightness(95%) contrast(94%);
+  --filter-grey-3: invert(15%) sepia(0%) saturate(0%) hue-rotate(251deg) brightness(98%) contrast(90%);
+
+  
+/* ======================================================================
+    BASE — shadow
+    ====================================================================== */
+
+  --shadow-sm:
+    0.95px 0.5px 0 currentColor, 
+    1.45px 1px 0 currentColor, 
+    1.95px 1.5px 0 currentColor, 
+    2.45px 2px 0 currentColor, 
+    2.95px 2.5px 0 currentColor, 
+    3.45px 3px 0 currentColor, 
+    3.95px 3.5px 0 currentColor;
+
+  --shadow:
+    0.95px 0.5px 0 currentColor, 
+    1.45px 1px 0 currentColor, 
+    1.95px 1.5px 0 currentColor, 
+    2.45px 2px 0 currentColor, 
+    2.95px 2.5px 0 currentColor, 
+    3.45px 3px 0 currentColor, 
+    3.95px 3.5px 0 currentColor, 
+    4.45px 4px 0 currentColor,
+    4.95px 4.5px 0 currentColor; 
+
+  --shadow-md:
+    0.95px 0.5px 0 currentColor, 
+    1.45px 1px 0 currentColor, 
+    1.95px 1.5px 0 currentColor, 
+    2.45px 2px 0 currentColor, 
+    2.95px 2.5px 0 currentColor, 
+    3.45px 3px 0 currentColor, 
+    3.95px 3.5px 0 currentColor, 
+    4.45px 4px 0 currentColor, 
+    4.95px 4.5px 0 currentColor, 
+    5.45px 5px 0 currentColor,
+    5.95px 5.5px 0 currentColor;
+
+  --shadow-lg:
+    0.95px 0.5px 0 currentColor, 
+    1.45px 1px 0 currentColor, 
+    1.95px 1.5px 0 currentColor, 
+    2.45px 2px 0 currentColor, 
+    2.95px 2.5px 0 currentColor, 
+    3.45px 3px 0 currentColor, 
+    3.95px 3.5px 0 currentColor, 
+    4.45px 4px 0 currentColor, 
+    4.95px 4.5px 0 currentColor, 
+    5.45px 5px 0 currentColor, 
+    5.95px 5.5px 0 currentColor, 
+    6.45px 6px 0 currentColor, 
+    6.95px 6.5px 0 currentColor, 
+    7.45px 7px 0 currentColor, 
+    7.95px 7.5px 0 currentColor, 
+    8.45px 8px 0 currentColor;
+
+  --shadow-xl:
+    0.95px 0.5px 0 currentColor, 
+    1.45px 1px 0 currentColor, 
+    1.95px 1.5px 0 currentColor, 
+    2.45px 2px 0 currentColor, 
+    2.95px 2.5px 0 currentColor, 
+    3.45px 3px 0 currentColor, 
+    3.95px 3.5px 0 currentColor, 
+    4.45px 4px 0 currentColor, 
+    4.95px 4.5px 0 currentColor, 
+    5.45px 5px 0 currentColor, 
+    5.95px 5.5px 0 currentColor, 
+    6.45px 6px 0 currentColor, 
+    6.95px 6.5px 0 currentColor, 
+    7.45px 7px 0 currentColor, 
+    7.95px 7.5px 0 currentColor, 
+    8.45px 8px 0 currentColor, 
+    8.95px 8.5px 0 currentColor, 
+    9.45px 9px 0 currentColor, 
+    9.95px 9.5px 0 currentColor, 
+    10.45px 10px 0 currentColor;
+
+
+/* ==========================================================================
+   SIZE — Webflow breakpoint modes
+   Tablet [x768] <= 991px · Mobile [L] <= 767px · Mobile [P] <= 478px
+   ========================================================================== */
+
+  @media (max-width: 991px) {
+    :root {
+      --page-padding-block: var(--size-2x);
+      --page-padding-inline: var(--size-2x);
+    }
+  }
+
+  @media (max-width: 767px) {
+    :root {
+      --line-height-xxl: 1.75;
+      --line-height-xl: 1.5;
+      --line-height-lg: 1.25;
+      --line-height-md: 1.15;
+      --line-height-base: 1.05;
+      --line-height-sm: 0.85;
+      --line-height-xs: 1;
+      --line-height-xxs: 0.95;
+    }
+  }
+
+  @media (max-width: 478px) {
+    :root {
+      --page-padding-block: var(--size-1x);
+      --page-padding-inline: var(--size-1x);
+    }
+  }
+
+}
+
+
+@theme inline {
+
+  /* Core Primaries */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* Actions */
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+
+  /* Sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Links, States, Social & Utility Colors */
+  --color-link: var(--link);
+  --color-link-inverse: var(--link-inverse);
+  --color-navlink-light: var(--navlink-light);
+  --color-navlink-dark: var(--navlink-dark);
+
+  --color-state-success: var(--state-success);
+  --color-state-alert: var(--state-alert);
+  --color-state-alert-inverse: var(--state-alert-inverse);
+  --color-state-error: var(--state-error);
+  --color-state-warning: var(--state-warning);
+  --color-state-disabled: var(--state-disabled);
+
+  --color-social-email: var(--social-email);
+  --color-social-instagram: var(--social-instagram);
+  --color-social-linkedin: var(--social-linkedin);
+  --color-social-facebook: var(--social-facebook);
+  --color-social-x: var(--social-x);
+  --color-social-github: var(--social-github);
+  --color-social-google: var(--social-google);
+  --color-social-blog: var(--social-blog);
+  --color-social-youtube: var(--social-youtube);
+
+  --color-transparent: var(--transparent);
+  --color-white: var(--white);
+  --color-black: var(--black);
+
+  /* Computed Shadow Variants */
+  --shadow-sm: var(--shadow-sm);
+  --shadow: var(--shadow);
+  --shadow-md: var(--shadow-md);
+  --shadow-lg: var(--shadow-lg);
+  --shadow-xl: var(--shadow-xl);
+
+  /* Letter Spacing */
+  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
+  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
+  --tracking-normal: var(--tracking-normal);
+  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
+  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
+  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
+
+  --animate-rainbow: rainbow var(--speed, 2s) infinite linear;
+  --animate-heartbeat: heartbeat 2s infinite ease-in-out;
+
+  --color-opacity-25: color-mix(in oklch, var(--primary), transparent 75%);
+  --color-opacity-50: color-mix(in oklch, var(--primary), transparent 50%);
+  --color-opacity-75: color-mix(in oklch, var(--primary), transparent 25%);
+
+  /* ---- Borders ---- */
+  --border-button: var(--border-button);
+  --border-card: var(--border-card);
+
+  /* ---- Buttons ---- */
+  --button-font-weight: var(--button-font-weight);
+  --button-line-height: var(--button-line-height);
+  --button-letter-spacing: var(--button-letter-spacing);
+
+  --button-sm-font-size: var(--button-sm-font-size);
+  --button-sm-radius: var(--button-sm-radius);
+  --button-sm-border-width: var(--button-sm-border-width);
+  --button-sm-padding-top: var(--button-sm-padding-top);
+  --button-sm-padding-bottom: var(--button-sm-padding-bottom);
+  --button-sm-padding-inline: var(--button-sm-padding-inline);
+
+  --button-md-font-size: var(--button-md-font-size);
+  --button-md-radius: var(--button-md-radius);
+  --button-md-border-width: var(--button-md-border-width);
+  --button-md-padding-top: var(--button-md-padding-top);
+  --button-md-padding-bottom: var(--button-md-padding-bottom);
+  --button-md-padding-inline: var(--button-md-padding-inline);
+
+  --button-lg-font-size: var(--button-lg-font-size);
+  --button-lg-radius: var(--button-lg-radius);
+  --button-lg-border-width: var(--button-lg-border-width);
+  --button-lg-padding-top: var(--button-lg-padding-top);
+  --button-lg-padding-bottom: var(--button-lg-padding-bottom);
+  --button-lg-padding-inline: var(--button-lg-padding-inline);
+
+  /* ---- Line heights (leading-md ...) ---- */
+  --leading-xxl: var(--line-height-xxl);
+  --leading-xl: var(--line-height-xl);
+  --leading-lg: var(--line-height-lg);
+  --leading-md: var(--line-height-md);
+  --leading-base: var(--line-height-base);
+  --leading-sm: var(--line-height-sm);
+  --leading-xs: var(--line-height-xs);
+  --leading-xxs: var(--line-height-xxs);
+
+  /* ---- Spacing & Size Scale (gap-md, p-page-x, py-section, size-icon-sm ...) ---- */
+  --spacing-0_25x: var(--size-0_25x);
+  --spacing-0_5x: var(--size-0_5x);
+  --spacing-0_75x: var(--size-0_75x);
+  --spacing-1x: var(--size-1x);
+  --spacing-1_25x: var(--size-1_25x);
+  --spacing-1_5x: var(--size-1_5x);
+  --spacing-1_75x: var(--size-1_75x);
+  --spacing-2x: var(--size-2x);
+  --spacing-3x: var(--size-3x);
+  --spacing-4x: var(--size-4x);
+  --spacing-5x: var(--size-5x);
+  --spacing-6x: var(--size-6x);
+  --spacing-7x: var(--size-7x);
+  --spacing-8x: var(--size-8x);
+
+  --spacing-xxs: var(--gap-xxs);
+  --spacing-xs: var(--gap-xs);
+  --spacing-sm: var(--gap-sm);
+  --spacing-md: var(--gap-md);
+  --spacing-lg: var(--gap-lg);
+  --spacing-xl: var(--gap-xl);
+  --spacing-xxl: var(--gap-xxl);
+
+  --spacing-page-x: var(--page-padding-inline);
+  --spacing-page-y: var(--page-padding-block);
+  --spacing-section: var(--section-padding-block);
+
+  --spacing-icon-xxl: var(--icon-xxl);
+  --spacing-icon-xl: var(--icon-xl);
+  --spacing-icon-lg: var(--icon-lg);
+  --spacing-icon-md: var(--icon-md);
+  --spacing-icon-base: var(--icon-base);
+  --spacing-icon-sm: var(--icon-sm);
+  --spacing-icon-xs: var(--icon-xs);
+  --spacing-icon-xxs: var(--icon-xxs);
+
+  /* ---- Radius (rounded-sm ... rounded-round, rounded-image) ---- */
+  --radius: var(--radius);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-4xl: var(--radius-4xl);
+  --radius-round: var(--radius-round);
+  --radius-image: var(--image-radius);
+
+  /* ---- Widths (max-w-page-base, w-content-sm, max-w-frame-lg) ---- */
+  --container-page-xxl: var(--max-width-xxl);
+  --container-page-xl: var(--max-width-xl);
+  --container-page-lg: var(--max-width-lg);
+  --container-page-md: var(--max-width-md);
+  --container-page-base: var(--max-width-base);
+  --container-page-sm: var(--max-width-sm);
+  --container-page-xs: var(--max-width-xs);
+  --container-page-xxs: var(--max-width-xxs);
+  --container-max-size-xs: var(--max-size-xs);
+
+  --container-content-xxl: var(--width-xxl);
+  --container-content-xl: var(--width-xl);
+  --container-content-lg: var(--width-lg);
+  --container-content-base: var(--width-base);
+  --container-content-sm: var(--width-sm);
+  --container-content-xs: var(--width-xs);
+  --container-content-xxs: var(--width-xxs);
+  --container-content-full: var(--width-full);
+  --container-content-three-quarters: var(--width-three-quarters);
+  --container-content-half: var(--width-half);
+  --container-content-quarter: var(--width-quarter);
+
+  --container-frame-xl: var(--container-xl);
+  --container-frame-lg: var(--container-lg);
+  --container-frame-md: var(--container-md);
+  --container-frame-sm: var(--container-sm);
+
+  /* ---- SVG / Icon Filters ---- */
+  --filter-primary: var(--filter-primary);
+  --filter-light: var(--filter-light);
+  --filter-dark: var(--filter-dark);
+  --filter-teal: var(--filter-teal);
+  --filter-cyan: var(--filter-cyan);
+  --filter-aqua: var(--filter-aqua);
+  --filter-powder: var(--filter-powder);
+  --filter-yellow: var(--filter-yellow);
+  --filter-orange: var(--filter-orange);
+  --filter-red: var(--filter-red);
+  --filter-purple: var(--filter-purple);
+  --filter-frost: var(--filter-frost);
+  --filter-grey-1: var(--filter-grey-1);
+  --filter-grey-2: var(--filter-grey-2);
+  --filter-grey-3: var(--filter-grey-3);
+
+  @keyframes heartbeat {
+    0%,
+    19%,
+    38%,
+    100% {transform: scale(1);}
+    9%,
+    28% {transform: scale(1.05);}
+  }
+
+  @keyframes rainbow {
+    0% {color: var(--red);}
+    14% {color: var(--orange);}
+    28% {color: var(--yellow);}
+    42% {color: var(--green);}
+    57% {color: var(--light-blue);}
+    71% {color: var(--dark-blue);}
+    85% {color: var(--purple);}
+    100% {color: var(--red);}
+  }
+}
+

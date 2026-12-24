@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+@import "./colors.css";
+@import "./fonts.css";
+@import "./utilities.css";
+@import "./theme.css";

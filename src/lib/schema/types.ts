@@ -1,0 +1,129 @@
+export type ActionBinding =
+  | "none"
+  | "triggerFileUpload"
+  | "openAssetDialog"
+  | "clearValue"
+  | "customCallback";
+
+export type DisableRule = "never" | "empty" | "filled";
+
+export type NodeRole =
+  | "none"
+  | "preview"
+  | "meta"
+  | "filename"
+  | "search"
+  | "title"
+  | "description";
+
+export type NodeKind =
+  | "row"
+  | "column"
+  | "grid"
+  | "card"
+  | "button"
+  | "avatar"
+  | "input"
+  | "badge"
+  | "dialog"
+  | "separator"
+  | "icon"
+  | "text"
+  | "scroll-area"
+  | "asset-grid";
+
+export type Scale = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8;
+
+export interface NodeProps {
+  label?: string;
+  text?: string;
+  title?: string;
+  placeholder?: string;
+  variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link";
+  size?: "sm" | "default" | "lg" | "icon" | "xl";
+  icon?: string;
+  action?: ActionBinding;
+  actionId?: string;
+  disableWhen?: DisableRule;
+  hideWhen?: DisableRule;
+  role?: NodeRole;
+  bind?: string;
+  gap?: Scale;
+  align?: "start" | "center" | "end" | "stretch";
+  justify?: "start" | "center" | "end" | "between";
+  padding?: Scale;
+  border?: boolean;
+  rounded?: boolean;
+  columns?: number;
+  wrap?: boolean;
+  width?: "auto" | "full";
+  stackOnMobile?: boolean;
+}
+
+export interface SchemaNode {
+  id: string;
+  kind: NodeKind;
+  props: NodeProps;
+  children?: SchemaNode[];
+}
+
+export interface PropField {
+  name: string;
+  tsType: string;
+  optional: boolean;
+  doc?: string;
+}
+
+export interface StateBinding {
+  name: string;
+  kind: "value" | "fileRef" | "dialogOpen" | "query" | "meta";
+  tsType: string;
+}
+
+export interface ComponentSchema {
+  id: string;
+  componentName: string;
+  description: string;
+  useClient: boolean;
+  propsInterface: PropField[];
+  stateBindings: StateBinding[];
+  rootNode: SchemaNode;
+}
+
+export interface AssetItem {
+  id: string;
+  name: string;
+  url: string;
+}
+
+export const NODE_KINDS: NodeKind[] = [
+  "row",
+  "column",
+  "grid",
+  "card",
+  "button",
+  "avatar",
+  "input",
+  "badge",
+  "dialog",
+  "separator",
+  "icon",
+  "text",
+  "scroll-area",
+  "asset-grid",
+];
+
+export const CONTAINER_KINDS = new Set<NodeKind>([
+  "row",
+  "column",
+  "grid",
+  "card",
+  "dialog",
+  "scroll-area",
+]);
+
+export const SCALES: Scale[] = [0, 1, 2, 3, 4, 5, 6, 8];
+
+export function isContainer(kind: NodeKind) {
+  return CONTAINER_KINDS.has(kind);
+}

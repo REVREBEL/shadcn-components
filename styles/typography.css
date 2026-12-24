@@ -1,0 +1,353 @@
+/** styles/typography.css */
+
+@import "../fonts/fonts.css";
+
+:root {
+
+  /* ======================================================================
+     TYPOGRAPHY — viewport bounds
+     ====================================================================== */
+
+  --max-viewport: 120;
+  --min-viewport: 16;
+
+  /* ======================================================================
+     TYPOGRAPHY — families & weights
+     ====================================================================== */
+
+  /* Fonts */
+  --font-brand: "Barlow", system-ui, sans-serif;
+  --font-display: "Khand", ui-sans-serif, sans-serif, system-ui;
+  --font-sans: "Khand", ui-sans-serif, sans-serif, system-ui;
+  --font-serif: "Roboto", ui-sans-serif, sans-serif, system-ui;
+  --font-mono: "Fira Code", ui-monospace, monospace;
+
+  /* ---- Font families (font-headline, font-body ...) ---- */
+  --font-headline: "Khand", ui-sans-serif, sans-serif, system-ui;
+  --font-subheadline: "General Sans", system-ui, sans-serif;
+  --font-eyebrow: "Supreme", "Segoe UI Variable", "Segoe UI", "Aptos", "Calibri", "Arial", sans-serif;
+  --font-body: "General Sans", system-ui, sans-serif;
+  --font-numbers: "Funnel Sans", sans-serif;
+  --font-emphasis: "Fira Code", ui-monospace, monospace;
+  --font-code: "Fira Code", ui-monospace, monospace;
+  --font-emoji: "Noto Emoji", sans-serif;
+  --font-blockquote: "Logic Monoscript", ui-monospace, monospace;
+  --font-logo: "Barlow", system-ui, sans-serif;
+  --font-button: "Khand", ui-sans-serif, sans-serif, system-ui;
+  --font-labels: "Khand", ui-sans-serif, sans-serif, system-ui;
+
+
+  /* ======================================================================
+     TYPOGRAPHY — fluid viewport sizes (headline-size/*, subheadline/*, text-size/*)
+     clamp(MIN, MIN - slope*minVP + slope*100vw, MAX)
+     ====================================================================== */
+
+  --fluid-headline-xl: clamp(6 * 1rem, ((6 - ((9 - 6) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((9 - 6) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 9 * 1rem);
+  --fluid-headline-lg: clamp(5 * 1rem, ((5 - ((7 - 5) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((7 - 5) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 7 * 1rem);
+  --fluid-headline-md: clamp(4.5 * 1rem, ((4.5 - ((6 - 4.5) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((6 - 4.5) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 6 * 1rem);
+  --fluid-headline-base: clamp(4 * 1rem, ((4 - ((5 - 4) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((5 - 4) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 5 * 1rem);
+  --fluid-headline-sm: clamp(3.5 * 1rem, ((3.5 - ((4 - 3.5) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((4 - 3.5) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 4 * 1rem);
+  --fluid-headline-xs: 2.5rem;
+  --fluid-headline-xxs: 2rem;
+
+  --fluid-subheadline-xl: clamp(2.46 * 1rem, ((2.46 - ((3.29 - 2.46) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((3.29 - 2.46) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 3.29 * 1rem);
+  --fluid-subheadline-lg: clamp(1.72 * 1rem, ((1.72 - ((3.69 - 1.72) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((3.69 - 1.72) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 3.69 * 1rem);
+  --fluid-subheadline-md: clamp(1.26 * 1rem, ((1.26 - ((2.58 - 1.26) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((2.58 - 1.26) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 2.58 * 1rem);
+  --fluid-subheadline-base: clamp(1.15 * 1rem, ((1.15 - ((2.32 - 1.15) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((2.32 - 1.15) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 2.32 * 1rem);
+  --fluid-subheadline-sm: clamp(1.05 * 1rem, ((1.05 - ((2.22 - 1.05) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((2.22 - 1.05) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 2.22 * 1rem);
+  --fluid-subheadline-xs: clamp(0.9 * 1rem, ((0.9 - ((1.75 - 0.9) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.75 - 0.9) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.75 * 1rem);
+  --fluid-subheadline-xxs: clamp(0.8 * 1rem, ((0.8 - ((1.5 - 0.8) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.5 - 0.8) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.5 * 1rem);
+
+  --fluid-text-xxl: clamp(1.75 * 1rem, ((1.75 - ((3.25 - 1.75) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((3.25 - 1.75) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 3.25 * 1rem);
+  --fluid-text-xl: clamp(1.45 * 1rem, ((1.45 - ((1.55 - 1.45) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.55 - 1.45) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.55 * 1rem);
+  --fluid-text-lg: clamp(1.25 * 1rem, ((1.25 - ((1.35 - 1.25) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.35 - 1.25) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.35 * 1rem);
+  --fluid-text-md: clamp(1.15 * 1rem, ((1.15 - ((1.25 - 1.15) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.25 - 1.15) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.25 * 1rem);
+  --fluid-text-base: clamp(1.05 * 1rem, ((1.05 - ((1.15 - 1.05) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.15 - 1.05) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.15 * 1rem);
+  --fluid-text-sm: clamp(0.95 * 1rem, ((0.95 - ((1.05 - 0.95) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((1.05 - 0.95) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 1.05 * 1rem);
+  --fluid-text-xs: clamp(0.85 * 1rem, ((0.85 - ((0.95 - 0.85) / (var(--max-viewport) - var(--min-viewport)) * var(--min-viewport))) * 1rem + ((0.95 - 0.85) / (var(--max-viewport) - var(--min-viewport))) * 100vw), 0.95 * 1rem);
+  --fluid-text-xxs: 0.85rem;
+
+  /* ======================================================================
+     TYPOGRAPHY — container-query sizes (responsive-*; use inside container-type: inline-size)
+     ====================================================================== */
+  --headline-jumbo: clamp(8.545rem, calc(8.336rem + 1.046cqi), 9.277rem);
+  --headline-xxxl: clamp(7.704rem, calc(7.515rem + 0.943cqi), 8.365rem);
+  --headline-xxl: clamp(6.863rem, calc(6.695rem + 0.84cqi), 7.452rem);
+  --headline-xl: clamp(6.022rem, calc(5.875rem + 0.737cqi), 6.539rem);
+  --headline-lg: clamp(5.182rem, calc(5.055rem + 0.634cqi), 5.626rem);
+  --headline-md: clamp(4.341rem, calc(4.235rem + 0.532cqi), 4.713rem);
+  --headline-base: clamp(3.5rem, calc(3.414rem + 0.429cqi), 3.8rem);
+  --headline-sm: clamp(3.087rem, calc(3.011rem + 0.378cqi), 3.351rem);
+  --headline-xs: clamp(2.674rem, calc(2.608rem + 0.327cqi), 2.903rem);
+  --headline-xxs: clamp(2.26rem, calc(2.205rem + 0.277cqi), 2.454rem);
+  --headline-xxxs: clamp(1.847rem, calc(1.802rem + 0.226cqi), 2.006rem);
+  --headline-tiny: clamp(1.434rem, calc(1.399rem + 0.176cqi), 1.557rem);
+
+  --subheadline-jumbo: clamp(3.5rem, calc(3.414rem + 0.429cqi), 3.8rem);
+  --subheadline-xxxl: clamp(3.156rem, calc(3.078rem + 0.386cqi), 3.426rem);
+  --subheadline-xxl: clamp(2.811rem, calc(2.742rem + 0.344cqi), 3.052rem);
+  --subheadline-xl: clamp(2.467rem, calc(2.407rem + 0.302cqi), 2.678rem);
+  --subheadline-lg: clamp(2.123rem, calc(2.071rem + 0.26cqi), 2.305rem);
+  --subheadline-md: clamp(1.778rem, calc(1.735rem + 0.218cqi), 1.931rem);
+  --subheadline-base: clamp(1.434rem, calc(1.399rem + 0.176cqi), 1.557rem);
+  --subheadline-sm: clamp(1.294rem, calc(1.262rem + 0.158cqi), 1.405rem);
+  --subheadline-xs: clamp(1.154rem, calc(1.126rem + 0.141cqi), 1.253rem);
+  --subheadline-xxs: clamp(1.014rem, calc(0.989rem + 0.124cqi), 1.101rem);
+  --subheadline-xxxs: clamp(0.874rem, calc(0.853rem + 0.107cqi), 0.949rem);
+  --subheadline-tiny: clamp(0.734rem, calc(0.716rem + 0.09cqi), 0.797rem);
+
+  --text-jumbo: clamp(1.74rem, calc(1.916rem + 0.241cqi), 2.03rem);
+  --text-xxxl: clamp(1.627rem, calc(1.782rem + 0.224cqi), 1.903rem);
+  --text-xxl: clamp(1.589rem, calc(1.647rem + 0.207cqi), 1.833rem);
+  --text-xl: clamp(1.551rem, calc(1.513rem + 0.19cqi), 1.684rem);
+  --text-lg: clamp(1.413rem, calc(1.378rem + 0.173cqi), 1.534rem);
+  --text-md: clamp(1.277rem, calc(1.246rem + 0.156cqi), 1.387rem);
+  --text-base: clamp(1.141rem, calc(1.113rem + 0.14cqi), 1.239rem);
+  --text-sm: clamp(1.277rem, calc(1.246rem + 0.156cqi), 1.387rem);
+  --text-xs: clamp(1.141rem, calc(1.113rem + 0.14cqi), 1.239rem);
+  --text-xxs: clamp(1.006rem, calc(0.981rem + 0.123cqi), 1.092rem);
+  --text-xxxs: clamp(0.87rem, calc(0.848rem + 0.107cqi), 0.944rem);
+  --text-tiny: clamp(0.734rem, calc(0.716rem + 0.09cqi), 0.797rem);
+
+  /* ======================================================================
+     TYPOGRAPHY — weights
+     ====================================================================== */
+
+  --weight-200: 200;
+  --weight-300: 300;
+  --weight-400: 400;
+  --weight-500: 500;
+  --weight-600: 600;
+  --weight-700: 700;
+  --weight-800: 800;
+  --weight-900: 900;
+
+  /* ======================================================================
+     TYPOGRAPHY — role settings
+     ====================================================================== */
+
+  --body-font-weight: var(--weight-300);
+  --body-font-size: var(--text-sm);
+  --body-line-height: 1.5;
+  --body-line-height-sm: 1;
+  --body-letter-spacing: -0.0025em;
+  --body-margin-bottom: 1%;
+
+  --headline-font-weight: var(--weight-700);
+  --headline-line-height: 0.85;
+  --headline-letter-spacing: -0.02em;
+
+  --eyebrow-font-size: 1rem;
+  --eyebrow-font-weight: 300;
+  --eyebrow-letter-spacing: 0.1em;
+
+  --label-font-weight: var(--weight-700);
+  --label-line-height: 1;
+  --label-letter-spacing: 0.055em;
+  --label-padding-block: 0.15em;
+  --label-padding-inline: 0.25em;
+
+  --list-line-height: 2;
+
+  --blockquote-font-size: 2rem;
+  --blockquote-font-weight: var(--weight-500);
+  --blockquote-letter-spacing: 0.01em;
+  --blockquote-background: transparent;
+  --blockquote-radius: 0px;
+  --blockquote-border-width: 3px;
+  --blockquote-border-color: transparent;
+  --blockquote-padding-inline: 0px;
+  --blockquote-padding-block: 0px;
+
+}
+
+@theme inline {
+
+  /* ======================================================================
+     TYPOGRAPHY — families & weights
+     ====================================================================== */
+
+  /* Fonts */
+  --font-brand: var(--font-brand);
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-serif: var(--font-serif);
+  --font-mono: var(--font-mono);
+
+  /* ---- Font families (font-headline, font-body ...) ---- */
+  --font-headline: var(--font-headline);
+  --font-subheadline: var(--font-subheadline);
+  --font-eyebrow: var(--font-eyebrow);
+  --font-body: var(--font-body);
+  --font-numbers: var(--font-numbers);
+  --font-emphasis: var(--font-emphasis);
+  --font-code: var(--font-code);
+  --font-emoji: var(--font-emoji);
+  --font-blockquote: var(--font-blockquote);
+  --font-logo: var(--font-logo);
+  --font-button: var(--font-button);
+  --font-label: var(--font-labels);
+
+  /* ======================================================================
+     TYPOGRAPHY — fluid viewport sizes (text-fluid-headline-xl ...)
+     ====================================================================== */
+
+  --text-fluid-headline-xl: var(--fluid-headline-xl);
+  --text-fluid-headline-lg: var(--fluid-headline-lg);
+  --text-fluid-headline-md: var(--fluid-headline-md);
+  --text-fluid-headline-base: var(--fluid-headline-base);
+  --text-fluid-headline-sm: var(--fluid-headline-sm);
+  --text-fluid-headline-xs: var(--fluid-headline-xs);
+  --text-fluid-headline-xxs: var(--fluid-headline-xxs);
+
+  --text-fluid-subheadline-xl: var(--fluid-subheadline-xl);
+  --text-fluid-subheadline-lg: var(--fluid-subheadline-lg);
+  --text-fluid-subheadline-md: var(--fluid-subheadline-md);
+  --text-fluid-subheadline-base: var(--fluid-subheadline-base);
+  --text-fluid-subheadline-sm: var(--fluid-subheadline-sm);
+  --text-fluid-subheadline-xs: var(--fluid-subheadline-xs);
+  --text-fluid-subheadline-xxs: var(--fluid-subheadline-xxs);
+
+  --text-fluid-body-xxl: var(--fluid-text-xxl);
+  --text-fluid-body-xl: var(--fluid-text-xl);
+  --text-fluid-body-lg: var(--fluid-text-lg);
+  --text-fluid-body-md: var(--fluid-text-md);
+  --text-fluid-body-base: var(--fluid-text-base);
+  --text-fluid-body-sm: var(--fluid-text-sm);
+  --text-fluid-body-xs: var(--fluid-text-xs);
+  --text-fluid-body-xxs: var(--fluid-text-xxs);
+
+  /* ======================================================================
+     TYPOGRAPHY — container-query sizes (responsive-*; use inside container-type: inline-size)
+     ====================================================================== */
+
+  --headline-jumbo: var(--headline-jumbo);
+  --headline-xxxl: var(--headline-xxxl);
+  --headline-xxl: var(--headline-xxl);
+  --headline-xl: var(--headline-xl);
+  --headline-lg: var(--headline-lg);
+  --headline-md: var(--headline-md);
+  --headline-base: var(--headline-base);
+  --headline-sm: var(--headline-sm);
+  --headline-xs: var(--headline-xs);
+  --headline-xxs: var(--headline-xxs);
+  --headline-xxxs: var(--headline-xxxs);
+  --headline-tiny: var(--headline-tiny);
+
+  --subheadline-jumbo: var(--subheadline-jumbo);
+  --subheadline-xxxl: var(--subheadline-xxxl);
+  --subheadline-xxl: var(--subheadline-xxl);
+  --subheadline-xl: var(--subheadline-xl);
+  --subheadline-lg: var(--subheadline-lg);
+  --subheadline-md: var(--subheadline-md);
+  --subheadline-base: var(--subheadline-base);
+  --subheadline-sm: var(--subheadline-sm);
+  --subheadline-xs: var(--subheadline-xs);
+  --subheadline-xxs: var(--subheadline-xxs);
+  --subheadline-xxxs: var(--subheadline-xxxs);
+  --subheadline-tiny: var(--subheadline-tiny);
+
+  --text-jumbo: var(--text-jumbo);
+  --text-xxxl: var(--text-xxxl);
+  --text-xxl: var(--text-xxl);
+  --text-xl: var(--text-xl);
+  --text-lg: var(--text-lg);
+  --text-md: var(--text-md);
+  --text-base: var(--text-base);
+  --text-sm: var(--text-sm);
+  --text-xs: var(--text-xs);
+  --text-xxs: var(--text-xxs);
+  --text-xxxs: var(--text-xxxs);
+  --text-tiny: var(--text-tiny);
+
+  /* ---- Font sizes (text-headline-lg, text-subheadline-md, text-body-base ...) ---- */
+  --text-headline-jumbo: var(--headline-jumbo);
+  --text-headline-xxxl: var(--headline-xxxl);
+  --text-headline-xxl: var(--headline-xxl);
+  --text-headline-xl: var(--headline-xl);
+  --text-headline-lg: var(--headline-lg);
+  --text-headline-md: var(--headline-md);
+  --text-headline-base: var(--headline-base);
+  --text-headline-sm: var(--headline-sm);
+  --text-headline-xs: var(--headline-xs);
+  --text-headline-xxs: var(--headline-xxs);
+  --text-headline-xxxs: var(--headline-xxxs);
+  --text-headline-tiny: var(--headline-tiny);
+
+  --text-subheadline-jumbo: var(--subheadline-jumbo);
+  --text-subheadline-xxxl: var(--subheadline-xxxl);
+  --text-subheadline-xxl: var(--subheadline-xxl);
+  --text-subheadline-xl: var(--subheadline-xl);
+  --text-subheadline-lg: var(--subheadline-lg);
+  --text-subheadline-md: var(--subheadline-md);
+  --text-subheadline-base: var(--subheadline-base);
+  --text-subheadline-sm: var(--subheadline-sm);
+  --text-subheadline-xs: var(--subheadline-xs);
+  --text-subheadline-xxs: var(--subheadline-xxs);
+  --text-subheadline-xxxs: var(--subheadline-xxxs);
+  --text-subheadline-tiny: var(--subheadline-tiny);
+
+  --text-body-jumbo: var(--text-jumbo);
+  --text-body-xxxl: var(--text-xxxl);
+  --text-body-xxl: var(--text-xxl);
+  --text-body-xl: var(--text-xl);
+  --text-body-lg: var(--text-lg);
+  --text-body-md: var(--text-md);
+  --text-body-base: var(--text-base);
+  --text-body-sm: var(--text-sm);
+  --text-body-xs: var(--text-xs);
+  --text-body-xxs: var(--text-xxs);
+  --text-body-xxxs: var(--text-xxxs);
+  --text-body-tiny: var(--text-tiny);
+
+  /* ======================================================================
+     TYPOGRAPHY — weights
+     ====================================================================== */
+
+  --weight-200: var(--weight-200);
+  --weight-300: var(--weight-300);
+  --weight-400: var(--weight-400);
+  --weight-500: var(--weight-500);
+  --weight-600: var(--weight-600);
+  --weight-700: var(--weight-700);
+  --weight-800: var(--weight-800);
+  --weight-900: var(--weight-900);
+
+  /* ======================================================================
+     TYPOGRAPHY — role settings
+     ====================================================================== */
+
+  --body-font-weight: var(--body-font-weight);
+  --body-font-size: var(--body-font-size);
+  --body-line-height: var(--body-line-height);
+  --body-line-height-sm: var(--body-line-height-sm);
+  --body-letter-spacing: var(--body-letter-spacing);
+  --body-margin-bottom: var(--body-margin-bottom);
+
+  --headline-font-weight: var(--headline-font-weight);
+  --headline-line-height: var(--headline-line-height);
+  --headline-letter-spacing: var(--headline-letter-spacing);
+
+  --eyebrow-font-size: var(--eyebrow-font-size);
+  --eyebrow-font-weight: var(--eyebrow-font-weight);
+  --eyebrow-letter-spacing: var(--eyebrow-letter-spacing);
+
+  --label-font-weight: var(--label-font-weight);
+  --label-line-height: var(--label-line-height);
+  --label-letter-spacing: var(--label-letter-spacing);
+  --label-padding-block: var(--label-padding-block);
+  --label-padding-inline: var(--label-padding-inline);
+
+  --list-line-height: var(--list-line-height);
+
+  --blockquote-font-size: var(--blockquote-font-size);
+  --blockquote-font-weight: var(--blockquote-font-weight);
+  --blockquote-letter-spacing: var(--blockquote-letter-spacing);
+  --blockquote-background: var(--blockquote-background);
+  --blockquote-radius: var(--blockquote-radius);
+  --blockquote-border-width: var(--blockquote-border-width);
+  --blockquote-border-color: var(--blockquote-border-color);
+  --blockquote-padding-inline: var(--blockquote-padding-inline);
+  --blockquote-padding-block: var(--blockquote-padding-block);
+
+}

@@ -1,0 +1,354 @@
+import { nodeClassName } from "./classes";
+import { SAMPLE_ASSETS } from "./sample-assets";
+import { analyze, resolveSchema } from "./tree";
+import type { ComponentSchema, PropField, SchemaNode } from "./types";
+
+const SHADCN: Record<string, string> = {
+  button: "button",
+  avatar: "avatar",
+  input: "input",
+  badge: "badge",
+  dialog: "dialog",
+  card: "card",
+  "scroll-area": "scroll-area",
+  separator: "separator",
+};
+
+function jsString(value: string) {
+  return JSON.stringify(value);
+}
+
+function jsxText(value: string) {
+  return value
+    .replace(/&/g, "&")
+    .replace(/</g, "<")
+    .replace(/>/g, ">")
+    .replace(/\{/g, "&#123;")
+    .replace(/\}/g, "&#125;");
+}
+
+function ident(name: string) {
+  return /^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : "prop";
+}
+
+function propLine(field: PropField) {
+  const optional = field.optional ? "?" : "";
+  const doc = field.doc ? `  /** ${field.doc.replace(/\*\//g, "")} */\n` : "";
+  return `${doc}  ${ident(field.name)}${optional}: ${field.tsType.replace(/[;\n]/g, "")};`;
+}
+
+function classAttr(node: SchemaNode, isRoot: boolean) {
+  const value = nodeClassName(node);
+  if (isRoot) return ` className={cn(${jsString(value)}, className)}`;
+  if (!value) return "";
+  return ` className=${jsString(value)}`;
+}
+
+function disabledExpr(node: SchemaNode) {
+  if (node.props.disableWhen === "empty") return "disabled={!active}";
+  if (node.props.disableWhen === "filled") return "disabled={Boolean(active)}";
+  return "";
+}
+
+function clickExpr(node: SchemaNode) {
+  switch (node.props.action) {
+    case "triggerFileUpload":
+      return "onClick={openFilePicker}";
+    case "openAssetDialog":
+      return "onClick={openAssetDialog}";
+    case "clearValue":
+      return "onClick={clearValue}";
+    case "customCallback":
+      return `onClick={() => onAction?.(${jsString(node.props.actionId || node.props.label || node.id)})}`;
+    default:
+      return "";
+  }
+}
+
+function attrs(parts: string[]) {
+  return parts.filter(Boolean).map((part) => `\n${part}`).join("");
+}
+
+function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
+  const pad = "  ".repeat(level);
+  const inner = (node.children ?? []).map((child) => emitNode(child, level + 1, false)).join("\n");
+  const hidden =
+    node.props.hideWhen === "empty" ? "active" : node.props.hideWhen === "filled" ? "!active" : "";
+
+  let jsx = "";
+  if (node.kind === "row" || node.kind === "column" || node.kind === "grid") {
+    jsx = `${pad}<div${classAttr(node, isRoot)}>\n${inner}\n${pad}</div>`;
+  } else if (node.kind === "card") {
+    jsx = `${pad}<Card${classAttr(node, isRoot)}>\n${inner}\n${pad}</Card>`;
+  } else if (node.kind === "separator") {
+    jsx = `${pad}<Separator />`;
+  } else if (node.kind === "icon") {
+    const icon = node.props.icon || "ImageIcon";
+    jsx = `${pad}<${icon}${classAttr(node, false)} aria-hidden="true" />`;
+  } else if (node.kind === "text") {
+    const fallback = jsxText(node.props.text ?? "");
+    let body = fallback;
+    if (node.props.role === "filename") body = `{fileName ?? ${jsString(node.props.text ?? "No icon selected")}}`;
+    else if (node.props.bind) body = `{${ident(node.props.bind)} ?? ${jsString(node.props.text ?? "")}}`;
+    jsx = `${pad}<p${classAttr(node, false)}>${body}</p>`;
+  } else if (node.kind === "badge") {
+    const variant = node.props.variant && node.props.variant !== "default" ? ` variant=${jsString(node.props.variant)}` : "";
+    let body = jsxText(node.props.text ?? "");
+    if (node.props.role === "meta") body = "{meta}";
+    else if (node.props.bind) body = `{${ident(node.props.bind)} ?? ${jsString(node.props.text ?? "")}}`;
+    jsx = `${pad}<Badge${variant}>${body}</Badge>`;
+    if (node.props.role === "meta") {
+      jsx = `${pad}{active && meta ? (\n${pad}  <Badge${variant}>{meta}</Badge>\n${pad}) : null}`;
+    }
+  } else if (node.kind === "avatar") {
+    const icon = node.props.icon || "ImageIcon";
+    const image =
+      node.props.role === "preview"
+        ? `\n${pad}  {active ? <AvatarImage src={active} alt="" /> : null}`
+        : "";
+    jsx = `${pad}<Avatar${classAttr(node, false)}>${image}\n${pad}  <AvatarFallback>\n${pad}    <${icon} className="size-5 text-muted-foreground" aria-hidden="true" />\n${pad}  </AvatarFallback>\n${pad}</Avatar>`;
+  } else if (node.kind === "button") {
+    const variant = node.props.variant && node.props.variant !== "default" ? `variant=${jsString(node.props.variant)}` : "";
+    const size = node.props.size && node.props.size !== "default" ? `size=${jsString(node.props.size)}` : "";
+    const icon = node.props.icon ? `\n${pad}  <${node.props.icon} aria-hidden="true" />` : "";
+    const label = node.props.label ? `\n${pad}  ${jsxText(node.props.label)}` : "";
+    const buttonAttrs = attrs([
+      `${pad}  type="button"`,
+      variant ? `${pad}  ${variant}` : "",
+      size ? `${pad}  ${size}` : "",
+      disabledExpr(node) ? `${pad}  ${disabledExpr(node)}` : "",
+      clickExpr(node) ? `${pad}  ${clickExpr(node)}` : "",
+    ]);
+    jsx = `${pad}<Button${buttonAttrs}\n${pad}>${icon}${label}\n${pad}</Button>`;
+  } else if (node.kind === "input") {
+    if (node.props.role === "search") {
+      jsx = `${pad}<Input\n${pad}  value={query}\n${pad}  onChange={(event) => setQuery(event.target.value)}\n${pad}  placeholder=${jsString(node.props.placeholder ?? "Search")}\n${pad}  aria-label=${jsString(node.props.placeholder ?? "Search")}\n${pad}/>`;
+    } else {
+      jsx = `${pad}<Input placeholder=${jsString(node.props.placeholder ?? "")} />`;
+    }
+  } else if (node.kind === "scroll-area") {
+    jsx = `${pad}<ScrollArea${classAttr(node, false)}>\n${inner}\n${pad}</ScrollArea>`;
+  } else if (node.kind === "dialog") {
+    jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${inner ? inner.split("\n").map((line) => (line ? `${pad}  ${line.trimStart()}` : line)).join("\n") : ""}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
+    // The indent rewrite above is fragile. Emit children at level+2 properly instead.
+    const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false)).join("\n");
+    jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
+  } else if (node.kind === "asset-grid") {
+    jsx = `${pad}<div${classAttr(node, false)}>\n${pad}  {filtered.length === 0 ? (\n${pad}    <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No icons match.</p>\n${pad}  ) : (\n${pad}    filtered.map((asset) => (\n${pad}      <button\n${pad}        key={asset.id}\n${pad}        type="button"\n${pad}        onClick={() => pickAsset(asset)}\n${pad}        className="flex min-h-11 flex-col items-center gap-2 rounded-lg border border-border bg-card p-3 text-center transition-colors hover:bg-muted"\n${pad}      >\n${pad}        <img src={asset.url} alt="" className="size-10 rounded-md object-cover outline outline-1 -outline-offset-1 outline-foreground/10" />\n${pad}        <span className="text-xs text-muted-foreground">{asset.name}</span>\n${pad}      </button>\n${pad}    ))\n${pad}  )}\n${pad}</div>`;
+  }
+
+  if (!jsx) jsx = `${pad}<div />`;
+  if (!hidden || node.props.role === "meta") return jsx;
+  return `${pad}{${hidden} ? (\n${jsx}\n${pad}) : null}`;
+}
+
+function reactImports(flags: ReturnType<typeof analyze>) {
+  const values: string[] = [];
+  if (flags.upload) values.push("useEffect", "useRef");
+  if (flags.needsValue || flags.filename || flags.meta || flags.dialog || flags.search || flags.assets) {
+    values.push("useState");
+  }
+  if (!values.length && !flags.upload) return "";
+  const typeList = flags.upload ? ", type ChangeEvent" : "";
+  return `import { ${values.join(", ")}${typeList} } from "react";`;
+}
+
+export function dependencyCommand(schema: ComponentSchema) {
+  const flags = analyze(resolveSchema(schema).rootNode);
+  const add = flags.primitives.map((name) => SHADCN[name]).filter(Boolean);
+  return {
+    shadcn: add.length ? `npx shadcn@latest add ${add.join(" ")}` : "npx shadcn@latest add button",
+    npm: flags.icons.length ? "npm install lucide-react" : "",
+    primitives: add,
+  };
+}
+
+export function serializeToTsx(input: ComponentSchema): string {
+  const schema = resolveSchema(input);
+  const flags = analyze(schema.rootNode);
+  const lines: string[] = [];
+  if (schema.useClient) {
+    lines.push(`"use client";`, "");
+  }
+
+  const reactImport = reactImports(flags);
+  if (reactImport) lines.push(reactImport);
+  if (flags.icons.length) {
+    lines.push(`import { ${flags.icons.join(", ")} } from "lucide-react";`);
+  }
+  if (flags.primitives.includes("avatar")) {
+    lines.push(
+      flags.preview
+        ? `import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";`
+        : `import { Avatar, AvatarFallback } from "@/components/ui/avatar";`,
+    );
+  }
+  if (flags.primitives.includes("badge")) lines.push(`import { Badge } from "@/components/ui/badge";`);
+  if (flags.primitives.includes("button")) lines.push(`import { Button } from "@/components/ui/button";`);
+  if (flags.primitives.includes("card")) lines.push(`import { Card } from "@/components/ui/card";`);
+  if (flags.primitives.includes("dialog")) {
+    lines.push(
+      `import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";`,
+    );
+  }
+  if (flags.primitives.includes("input")) lines.push(`import { Input } from "@/components/ui/input";`);
+  if (flags.primitives.includes("scroll-area")) lines.push(`import { ScrollArea } from "@/components/ui/scroll-area";`);
+  if (flags.primitives.includes("separator")) lines.push(`import { Separator } from "@/components/ui/separator";`);
+  lines.push(`import { cn } from "@/lib/utils";`, "");
+
+  if (flags.assets) {
+    lines.push(`export interface AssetItem {`, `  id: string;`, `  name: string;`, `  url: string;`, `}`, "");
+    lines.push(`const DEFAULT_ICONS: AssetItem[] = [`);
+    for (const asset of SAMPLE_ASSETS) {
+      lines.push(
+        `  { id: ${jsString(asset.id)}, name: ${jsString(asset.name)}, url: ${jsString(asset.url)} },`,
+      );
+    }
+    lines.push(`];`, "");
+  }
+
+  lines.push(`export interface ${schema.componentName}Props {`);
+  for (const field of schema.propsInterface) lines.push(propLine(field));
+  lines.push(`}`, "");
+  if (schema.description) lines.push(`/** ${schema.description.replace(/\*\//g, "")} */`);
+
+  const params = schema.propsInterface.map((field) => {
+    if (field.name === "existingIcons") return "existingIcons = DEFAULT_ICONS";
+    return ident(field.name);
+  });
+  lines.push(`export function ${schema.componentName}({`);
+  for (const param of params) lines.push(`  ${param},`);
+  lines.push(`}: ${schema.componentName}Props) {`);
+
+  if (flags.needsValue) {
+    lines.push(`  const [internalUrl, setInternalUrl] = useState<string | null>(null);`);
+    lines.push(`  const active = value !== undefined ? value ?? null : internalUrl;`);
+  }
+  if (flags.upload) {
+    lines.push(`  const fileRef = useRef<HTMLInputElement>(null);`);
+    lines.push(`  const objectUrlRef = useRef<string | null>(null);`);
+  }
+  if (flags.filename) lines.push(`  const [fileName, setFileName] = useState<string | null>(null);`);
+  if (flags.meta) lines.push(`  const [meta, setMeta] = useState<string | null>(null);`);
+  if (flags.dialog) lines.push(`  const [dialogOpen, setDialogOpen] = useState(false);`);
+  if (flags.search || flags.assets) lines.push(`  const [query, setQuery] = useState("");`);
+  if (flags.assets) {
+    lines.push(`  const icons = existingIcons ?? DEFAULT_ICONS;`);
+    lines.push(
+      `  const filtered = icons.filter((asset) => asset.name.toLowerCase().includes(query.trim().toLowerCase()));`,
+    );
+  }
+
+  if (flags.upload) {
+    lines.push(
+      ``,
+      `  useEffect(() => {`,
+      `    return () => {`,
+      `      if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);`,
+      `    };`,
+      `  }, []);`,
+      ``,
+      `  function revokeObjectUrl() {`,
+      `    if (!objectUrlRef.current) return;`,
+      `    URL.revokeObjectURL(objectUrlRef.current);`,
+      `    objectUrlRef.current = null;`,
+      `  }`,
+    );
+  }
+
+  if (flags.needsValue) {
+    lines.push(
+      ``,
+      `  function commit(next: string | null, file?: File) {`,
+      `    if (value === undefined) setInternalUrl(next);`,
+      `    onChange?.(next, file);`,
+      `  }`,
+    );
+  }
+
+  if (flags.meta || flags.filename) {
+    lines.push(
+      ``,
+      `  function measure(url: string, name: string) {`,
+      flags.filename ? `    setFileName(name);` : `    void name;`,
+      `    const image = new Image();`,
+      `    image.onload = () => {`,
+      flags.meta ? `      setMeta(\`\${image.naturalWidth}×\${image.naturalHeight}\`);` : `      void image.naturalWidth;`,
+      `    };`,
+      `    image.src = url;`,
+      `  }`,
+    );
+  }
+
+  if (flags.upload) {
+    lines.push(
+      ``,
+      `  function onFileChange(event: ChangeEvent<HTMLInputElement>) {`,
+      `    const file = event.target.files?.[0];`,
+      `    event.target.value = "";`,
+      `    if (!file) return;`,
+      `    revokeObjectUrl();`,
+      `    const url = URL.createObjectURL(file);`,
+      `    objectUrlRef.current = url;`,
+      flags.meta || flags.filename ? `    measure(url, file.name);` : "",
+      `    commit(url, file);`,
+      `  }`,
+      ``,
+      `  function openFilePicker() {`,
+      `    fileRef.current?.click();`,
+      `  }`,
+    );
+  }
+
+  if (flags.dialog) {
+    lines.push(
+      ``,
+      `  function openAssetDialog() {`,
+      `    setDialogOpen(true);`,
+      `  }`,
+    );
+  }
+
+  if (flags.assets) {
+    lines.push(
+      ``,
+      `  function pickAsset(asset: AssetItem) {`,
+      flags.upload ? `    revokeObjectUrl();` : "",
+      flags.meta || flags.filename ? `    measure(asset.url, asset.name);` : "",
+      flags.needsValue ? `    commit(asset.url);` : "",
+      `    setDialogOpen(false);`,
+      `  }`,
+    );
+  }
+
+  if (flags.clear) {
+    lines.push(
+      ``,
+      `  function clearValue() {`,
+      flags.upload ? `    revokeObjectUrl();` : "",
+      flags.filename ? `    setFileName(null);` : "",
+      flags.meta ? `    setMeta(null);` : "",
+      `    commit(null);`,
+      `  }`,
+    );
+  }
+
+  lines.push(``, `  return (`);
+  if (flags.upload) {
+    lines.push(`    <>`);
+    lines.push(`      <input`);
+    lines.push(`        ref={fileRef}`);
+    lines.push(`        type="file"`);
+    lines.push(`        accept="image/*,.svg"`);
+    lines.push(`        className="sr-only"`);
+    lines.push(`        onChange={onFileChange}`);
+    lines.push(`        tabIndex={-1}`);
+    lines.push(`      />`);
+    lines.push(emitNode(schema.rootNode, 3, true));
+    lines.push(`    </>`);
+  } else {
+    lines.push(emitNode(schema.rootNode, 2, true));
+  }
+  lines.push(`  );`, `}`, ``);
+  return lines.filter((line) => line !== undefined).join("\n").replace(/\n{3,}/g, "\n\n");
+}

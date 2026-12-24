@@ -1,0 +1,10 @@
+/* packages/tokens/src/index.css
+ * Single entry point. Import AFTER `@import "tailwindcss";` in an app's global CSS:
+ *
+ *   @import "tailwindcss";
+ *   @import "@index.css";
+ */
+@import "./colors.css";
+@import "./typography.css";
+@import "./utilities.css";
+@import "./theme.css";

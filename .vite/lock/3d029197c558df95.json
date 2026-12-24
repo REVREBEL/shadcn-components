@@ -1,0 +1,17 @@
+{
+  "command": "dev",
+  "root": "/Users/garystringham/github-revrebel/shadcn-components",
+  "configFile": null,
+  "mode": "development",
+  "pid": 73084,
+  "startTime": "darwin:Thu Dec 24 18:24:18 2026",
+  "urls": {
+    "local": [
+      "http://localhost:8061/"
+    ],
+    "network": [
+      "http://192.168.8.137:8061/",
+      "http://192.168.8.138:8061/"
+    ]
+  }
+}

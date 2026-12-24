@@ -1,0 +1,38 @@
+{
+  "url": "http://127.0.0.1:8081/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "Stencil",
+      "hasCanvas": false,
+      "bodyTextLen": 1393,
+      "bodyTextHash": "d2485d9e13168103dbb9e47212e317ebeefcc257f688ecba518b65d194e5ca61",
+      "bodyTextPrefix": "Stencil Component workbench Copy .tsx Download Dependencies TEMP",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "Stencil",
+      "hasCanvas": false,
+      "bodyTextLen": 159,
+      "bodyTextHash": "c41492065042b2648750386d46baeac2add94b59b7b40b8a9a5c4bc46bf2bb64",
+      "bodyTextPrefix": "Stencil Build Preview Inspect Dark Boundaries Live preview TSX N",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-built-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-built.json",
+  "divergesFromBaseline": false,
+  "baselineReasons": []
+}

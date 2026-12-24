@@ -1,0 +1,161 @@
+import { ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight, CopyPlus, Plus, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { LucideByName } from "@/lib/icons";
+import { PALETTE } from "@/lib/schema/palette";
+import { isStarter, useWorkbench } from "@/lib/schema/store";
+import { nodeLabel } from "@/lib/schema/tree";
+import { isContainer, type SchemaNode } from "@/lib/schema/types";
+import { cn } from "@/lib/utils";
+
+function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
+  const selectedId = useWorkbench((state) => state.selectedNodeId);
+  const selectNode = useWorkbench((state) => state.selectNode);
+  const moveSelected = useWorkbench((state) => state.moveSelected);
+  const duplicateSelected = useWorkbench((state) => state.duplicateSelected);
+  const removeSelected = useWorkbench((state) => state.removeSelected);
+  const insertPalette = useWorkbench((state) => state.insertPalette);
+  const selected = selectedId === node.id;
+  const rootId = useWorkbench((state) => state.active().rootNode.id);
+
+  return (
+    <div>
+      <div
+        className={cn("rounded-md", selected && "bg-card shadow-lift")}
+        onDragOver={(event) => event.preventDefault()}
+        onDrop={(event) => {
+          event.preventDefault();
+          event.stopPropagation();
+          const key = event.dataTransfer.getData("text/plain");
+          if (!key) return;
+          insertPalette(key, isContainer(node.kind) ? node.id : undefined);
+          selectNode(node.id);
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => selectNode(node.id)}
+          className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm"
+          style={{ paddingLeft: `${depth + 0.5}rem` }}
+        >
+          <span className="w-16 shrink-0 text-xs tracking-wide text-muted-foreground uppercase">{node.kind}</span>
+          <span className="truncate">{nodeLabel(node)}</span>
+        </button>
+        {selected ? (
+          <div className="flex flex-wrap gap-1 px-2 pb-2">
+            <Button size="icon" variant="ghost" aria-label="Move up" onClick={() => moveSelected("up")}>
+              <ChevronUp />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Move down" onClick={() => moveSelected("down")}>
+              <ChevronDown />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Nest into previous" onClick={() => moveSelected("nest")}>
+              <ChevronsRight />
+            </Button>
+            <Button size="icon" variant="ghost" aria-label="Unnest" onClick={() => moveSelected("unnest")}>
+              <ChevronsLeft />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Duplicate"
+              disabled={node.id === rootId}
+              onClick={duplicateSelected}
+            >
+              <CopyPlus />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              aria-label="Delete"
+              disabled={node.id === rootId}
+              onClick={removeSelected}
+            >
+              <Trash2 />
+            </Button>
+          </div>
+        ) : null}
+      </div>
+      {node.children?.map((child) => (
+        <TreeRows key={child.id} node={child} depth={depth + 1} />
+      ))}
+    </div>
+  );
+}
+
+export function Sidebar() {
+  const components = useWorkbench((state) => state.components);
+  const activeId = useWorkbench((state) => state.activeId);
+  const selectComponent = useWorkbench((state) => state.selectComponent);
+  const newComponent = useWorkbench((state) => state.newComponent);
+  const resetStarter = useWorkbench((state) => state.resetStarter);
+  const insertPalette = useWorkbench((state) => state.insertPalette);
+  const root = useWorkbench((state) => state.active().rootNode);
+
+  return (
+    <ScrollArea className="h-full">
+      <div className="flex flex-col gap-6 p-3">
+        <section className="flex flex-col gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Templates</h2>
+            <Button size="sm" variant="outline" onClick={newComponent}>
+              <Plus />
+              New
+            </Button>
+          </div>
+          {components.map((component) => (
+            <button
+              key={component.id}
+              type="button"
+              onClick={() => selectComponent(component.id)}
+              className={cn(
+                "rounded-lg border border-transparent px-3 py-2 text-left",
+                component.id === activeId ? "border-border bg-card shadow-lift" : "hover:bg-card/70",
+              )}
+            >
+              <span className="block text-sm font-medium">{component.componentName}</span>
+              <span className="mt-0.5 block text-xs text-muted-foreground text-pretty">{component.description}</span>
+            </button>
+          ))}
+          {isStarter(activeId) ? (
+            <Button variant="ghost" size="sm" onClick={resetStarter}>
+              Reset starter
+            </Button>
+          ) : null}
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Palette</h2>
+          {(["Layout", "Primitives"] as const).map((group) => (
+            <div key={group} className="flex flex-col gap-1">
+              <p className="text-xs text-muted-foreground">{group}</p>
+              {PALETTE.filter((item) => item.group === group).map((item) => (
+                <button
+                  key={item.key}
+                  type="button"
+                  draggable
+                  onDragStart={(event) => event.dataTransfer.setData("text/plain", item.key)}
+                  onClick={() => insertPalette(item.key)}
+                  className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-card"
+                >
+                  <span className="grid size-8 place-items-center rounded-md bg-card text-primary shadow-lift">
+                    <LucideByName name={item.icon} className="size-4" />
+                  </span>
+                  <span>
+                    <span className="block text-sm font-medium">{item.label}</span>
+                    <span className="block text-xs text-muted-foreground">{item.hint}</span>
+                  </span>
+                </button>
+              ))}
+            </div>
+          ))}
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Outline</h2>
+          <TreeRows node={root} depth={0} />
+        </section>
+      </div>
+    </ScrollArea>
+  );
+}
