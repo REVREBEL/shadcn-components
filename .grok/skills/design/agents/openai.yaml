@@ -1,0 +1,8 @@
+interface:
+  display_name: Design
+  short_description: Design strategy, rationale, design thinking, frontend direction, critique, taste, redesign, design loops and emotional experience. Route to specialist guidance for visual and product design tasks.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: true
+  

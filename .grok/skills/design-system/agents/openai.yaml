@@ -1,0 +1,8 @@
+interface:
+  display_name: Design System
+  short_description: Design, implement, audit and govern design systems, including token architecture, accessible color palettes, theming, component patterns, icons, motion, naming, localization, and artifact theme selection.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  allow_implicit_invocation: true
+  
