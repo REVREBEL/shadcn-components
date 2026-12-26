@@ -38,7 +38,7 @@ function scale(value: number | undefined, fallback: Scale): Scale {
   return fallback;
 }
 
-export function nodeClassName(node: SchemaNode): string {
+export function nodeClassName(node: SchemaNode, parentKind?: SchemaNode["kind"]): string {
   const p = node.props;
   const classes: string[] = [];
 
@@ -68,7 +68,8 @@ export function nodeClassName(node: SchemaNode): string {
   if (p.padding != null) classes.push(PAD[scale(p.padding, 0)]);
   if (p.border && node.kind !== "card") classes.push("border border-border bg-card");
   if (p.rounded && node.kind !== "card") classes.push("rounded-xl");
-  if (p.width === "full") classes.push("w-full min-w-0");
+  if (node.kind === "column" && parentKind === "row") classes.push("min-w-0 flex-1");
+  else if (p.width === "full") classes.push("w-full min-w-0");
   if (node.kind === "text" && p.role === "title") classes.push("text-base font-semibold text-foreground text-balance");
   if (node.kind === "text" && p.role === "description") classes.push("max-w-sm text-sm text-muted-foreground text-pretty");
   if (node.kind === "text" && p.role === "filename") classes.push("truncate text-sm font-medium text-foreground");

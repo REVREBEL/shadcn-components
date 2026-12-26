@@ -65,6 +65,7 @@ export interface Runtime {
   onPick: (asset: AssetItem) => void;
   onAction: (actionId: string) => void;
   assets: AssetItem[];
+  parentKind?: SchemaNode["kind"];
 }
 
 function hidden(node: SchemaNode, active: string | null) {
@@ -111,6 +112,7 @@ function frame(node: SchemaNode, runtime: Runtime, className: string | undefined
   return (
     <div
       data-node-id={node.id}
+      data-node-kind={node.kind}
       onClick={(event) => select(event, node, runtime)}
       className={cn(
         className,
@@ -140,11 +142,19 @@ function badgeVariant(variant: NodeProps["variant"]): "default" | "secondary" | 
 
 export function SchemaRenderer({ node, runtime, isRoot = false }: { node: SchemaNode; runtime: Runtime; isRoot?: boolean }) {
   if (hidden(node, runtime.active) && node.props.role !== "meta") return null;
-  const className = cn(nodeClassName(node), isRoot && runtime.propValues.className);
-  const kids = node.children?.map((child) => <SchemaRenderer key={child.id} node={child} runtime={runtime} />);
+  const className = cn(nodeClassName(node, runtime.parentKind), isRoot && runtime.propValues.className);
+  const kids = node.children?.map((child) => (
+    <SchemaRenderer key={child.id} node={child} runtime={{ ...runtime, parentKind: node.kind }} />
+  ));
 
   if (node.kind === "row" || node.kind === "column" || node.kind === "grid") {
-    return frame(node, runtime, className, kids);
+    const empty = !node.children?.length;
+    return frame(
+      node,
+      runtime,
+      cn(className, "min-h-11", empty && "rounded-lg border border-dashed border-border"),
+      empty ? <span className="px-2 py-3 text-xs text-muted-foreground">Empty {node.kind}</span> : kids,
+    );
   }
 
   if (node.kind === "card") {
@@ -152,9 +162,15 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
       <Card
         data-node-id={node.id}
         onClick={(event) => select(event, node, runtime)}
-        className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary", runtime.wireframe && "relative")}
+        className={cn(
+          className,
+          "min-h-11",
+          !node.children?.length && "border border-dashed border-border",
+          runtime.selectedId === node.id && "ring-2 ring-primary",
+          runtime.wireframe && "relative",
+        )}
       >
-        {kids}
+        {node.children?.length ? kids : <span className="px-2 py-3 text-xs text-muted-foreground">Empty card</span>}
       </Card>
     );
   }

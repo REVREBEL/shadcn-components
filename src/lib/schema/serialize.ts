@@ -94,8 +94,8 @@ function propLine(field: PropField) {
   return `${doc}  ${ident(field.name)}${optional}: ${field.tsType.replace(/[;\n]/g, "")};`;
 }
 
-function classAttr(node: SchemaNode, isRoot: boolean) {
-  const value = nodeClassName(node);
+function classAttr(node: SchemaNode, isRoot: boolean, parentKind?: SchemaNode["kind"]) {
+  const value = nodeClassName(node, parentKind);
   if (isRoot) return ` className={cn(${jsString(value)}, className)}`;
   if (!value) return "";
   return ` className=${jsString(value)}`;
@@ -126,15 +126,15 @@ function attrs(parts: string[]) {
   return parts.filter(Boolean).map((part) => `\n${part}`).join("");
 }
 
-function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
+function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?: SchemaNode["kind"]): string {
   const pad = "  ".repeat(level);
-  const inner = (node.children ?? []).map((child) => emitNode(child, level + 1, false)).join("\n");
+  const inner = (node.children ?? []).map((child) => emitNode(child, level + 1, false, node.kind)).join("\n");
   const hidden =
     node.props.hideWhen === "empty" ? "active" : node.props.hideWhen === "filled" ? "!active" : "";
 
   let jsx = "";
   if (node.kind === "row" || node.kind === "column" || node.kind === "grid") {
-    jsx = `${pad}<div${classAttr(node, isRoot)}>\n${inner}\n${pad}</div>`;
+    jsx = `${pad}<div${classAttr(node, isRoot, parentKind)}>\n${inner}\n${pad}</div>`;
   } else if (node.kind === "card") {
     jsx = `${pad}<Card${classAttr(node, isRoot)}>\n${inner}\n${pad}</Card>`;
   } else if (node.kind === "separator") {
@@ -186,7 +186,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
   } else if (node.kind === "scroll-area") {
     jsx = `${pad}<ScrollArea${classAttr(node, false)}>\n${inner}\n${pad}</ScrollArea>`;
   } else if (node.kind === "dialog") {
-    const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false)).join("\n");
+    const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false, node.kind)).join("\n");
     if (isAssetDialog(node)) {
       jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
     } else {
@@ -242,7 +242,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
     const panels = labels
       .map((label, index) => {
         const child = node.children?.[index];
-        const body = child ? `\n${emitNode(child, level + 2, false)}\n${pad}  ` : jsxText(label);
+        const body = child ? `\n${emitNode(child, level + 2, false, node.kind)}\n${pad}  ` : jsxText(label);
         return `${pad}  <TabsContent value=${jsString(String(index))}>${body}</TabsContent>`;
       })
       .join("\n");
@@ -252,7 +252,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
     const items = options.map((option) => `${pad}    <DropdownMenuItem>${jsxText(option)}</DropdownMenuItem>`).join("\n");
     jsx = `${pad}<DropdownMenu>\n${pad}  <DropdownMenuTrigger>${jsxText(node.props.label || "Open menu")}</DropdownMenuTrigger>\n${pad}  <DropdownMenuContent>\n${items}\n${pad}  </DropdownMenuContent>\n${pad}</DropdownMenu>`;
   } else if (node.kind === "popover") {
-    const popoverChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false)).join("\n");
+    const popoverChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false, node.kind)).join("\n");
     jsx = `${pad}<Popover>\n${pad}  <PopoverTrigger>${jsxText(node.props.label || "Open panel")}</PopoverTrigger>\n${pad}  <PopoverContent>\n${pad}    <PopoverHeader>\n${pad}      <PopoverTitle>${jsxText(node.props.title || "Details")}</PopoverTitle>\n${pad}    </PopoverHeader>\n${popoverChildren}\n${pad}  </PopoverContent>\n${pad}</Popover>`;
   } else if (node.kind === "tooltip") {
     jsx = `${pad}<TooltipProvider>\n${pad}  <Tooltip>\n${pad}    <TooltipTrigger>${jsxText(node.props.label || "Hover me")}</TooltipTrigger>\n${pad}    <TooltipContent>${jsxText(node.props.text || "More information")}</TooltipContent>\n${pad}  </Tooltip>\n${pad}</TooltipProvider>`;

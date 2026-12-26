@@ -18,8 +18,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SAMPLE_ASSETS } from "@/lib/schema/sample-assets";
 import { dependencyCommand, serializeToTsx } from "@/lib/schema/serialize";
 import { useWorkbench, type Viewport } from "@/lib/schema/store";
-import { findNode, nodeLabel } from "@/lib/schema/tree";
-import type { AssetItem } from "@/lib/schema/types";
+import { findNode, nodeLabel, parentOf } from "@/lib/schema/tree";
+import { isContainer, type AssetItem } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 
 const VIEWPORTS: { id: Viewport; label: string; icon: TablerIcon }[] = [
@@ -44,6 +44,7 @@ export function Canvas() {
   const selectedId = useWorkbench((state) => state.selectedNodeId);
   const selectNode = useWorkbench((state) => state.selectNode);
   const removeNode = useWorkbench((state) => state.removeNode);
+  const insertPalette = useWorkbench((state) => state.insertPalette);
   const rename = useWorkbench((state) => state.rename);
   const setUseClient = useWorkbench((state) => state.setUseClient);
   const code = useComponentSource();
@@ -142,6 +143,9 @@ export function Canvas() {
     (field) => field.tsType === "string" && field.name !== "className",
   );
   const selectedNode = selectedId ? findNode(schema.rootNode, selectedId) : null;
+  const selectedParentId = selectedNode ? parentOf(schema.rootNode, selectedNode.id)?.parentId : undefined;
+  const selectedParent = selectedParentId ? findNode(schema.rootNode, selectedParentId) : null;
+  const columnInRow = selectedNode?.kind === "column" && selectedParent?.kind === "row";
   const canDeleteSelected = Boolean(selectedNode && selectedNode.id !== schema.rootNode.id);
   const canvasEmpty = !schema.rootNode.children?.length;
 
@@ -211,6 +215,25 @@ export function Canvas() {
               viewport === "tablet" && "w-full max-w-frame-md",
               viewport === "desktop" && "w-full",
             )}
+            onDragOver={(event) => {
+              event.preventDefault();
+              event.dataTransfer.dropEffect = "copy";
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              const key = event.dataTransfer.getData("text/plain");
+              if (!key) return;
+              const host = (event.target as HTMLElement).closest("[data-node-id]");
+              const nodeId = host?.getAttribute("data-node-id") ?? schema.rootNode.id;
+              const node = findNode(schema.rootNode, nodeId) ?? schema.rootNode;
+              if (isContainer(node.kind)) {
+                insertPalette(key, node.id);
+              } else {
+                const parent = parentOf(schema.rootNode, node.id);
+                insertPalette(key, parent?.parentId ?? schema.rootNode.id, parent ? parent.index + 1 : undefined);
+              }
+              selectNode(node.id);
+            }}
           >
             <input
               ref={fileRef}
@@ -222,6 +245,14 @@ export function Canvas() {
               data-testid="file-input"
             />
             <SchemaRenderer node={schema.rootNode} runtime={runtime} isRoot />
+            {selectedNode && isContainer(selectedNode.kind) ? (
+              <p className="mt-3 text-xs text-muted-foreground text-pretty">
+                Adding inside {selectedNode.kind}.
+                {columnInRow
+                  ? " Another Column is added beside it in the row. Other items go inside this column."
+                  : " Select the parent in the outline to place something beside it."}
+              </p>
+            ) : null}
             {canvasEmpty ? (
               <p className="mt-3 text-sm text-muted-foreground text-pretty">
                 Nothing placed yet. Add a layout or primitive from the palette.

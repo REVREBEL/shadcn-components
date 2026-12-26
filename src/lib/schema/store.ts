@@ -50,7 +50,7 @@ interface WorkbenchState {
   removeSelected: () => void;
   removeNode: (id: string) => void;
   duplicateSelected: () => void;
-  insertPalette: (key: string, parentId?: string) => void;
+  insertPalette: (key: string, parentId?: string, index?: number) => void;
   updateProp: (index: number, field: PropField) => void;
   addProp: () => void;
   removeProp: (index: number) => void;
@@ -131,17 +131,33 @@ export const useWorkbench = create<WorkbenchState>((set, get) => ({
     if (!id || id === get().active().rootNode.id) return;
     commit(get, set, (schema) => ({ ...schema, rootNode: duplicateNode(schema.rootNode, id) }));
   },
-  insertPalette: (key, explicitParent) => {
+  insertPalette: (key, explicitParent, explicitIndex) => {
     const created = createPaletteNodes(key);
     if (!created.length) return;
     commit(get, set, (schema) => {
       const selectedId = get().selectedNodeId;
       const selected = selectedId ? findNode(schema.rootNode, selectedId) : null;
       const located = selectedId ? parentOf(schema.rootNode, selectedId) : null;
-      const target =
+      let target =
         explicitParent ??
         (selected && isContainer(selected.kind) ? selected.id : located?.parentId ?? schema.rootNode.id);
-      const index = explicitParent || (selected && isContainer(selected.kind)) ? undefined : located ? located.index + 1 : undefined;
+      let index =
+        explicitIndex ??
+        (explicitParent || (selected && isContainer(selected.kind)) ? undefined : located ? located.index + 1 : undefined);
+      // A second Column beside a column that already sits in a row joins that row.
+      if (
+        explicitParent == null &&
+        explicitIndex == null &&
+        key === "column" &&
+        selected?.kind === "column" &&
+        located
+      ) {
+        const parent = findNode(schema.rootNode, located.parentId);
+        if (parent?.kind === "row") {
+          target = parent.id;
+          index = located.index + 1;
+        }
+      }
       let root = schema.rootNode;
       if (key === "dialog-picker") {
         const [button, dialog] = created;

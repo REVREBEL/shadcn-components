@@ -17,7 +17,7 @@ import { isContainer, type SchemaNode } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
-function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
+function TreeRows({ node, depth, parentId, index }: { node: SchemaNode; depth: number; parentId?: string; index?: number }) {
   const selectedId = useWorkbench((state) => state.selectedNodeId);
   const selectNode = useWorkbench((state) => state.selectNode);
   const moveSelected = useWorkbench((state) => state.moveSelected);
@@ -31,13 +31,18 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
     <div className="min-w-0">
       <div
         className={cn("min-w-0 rounded-md", selected && "bg-card shadow-lift")}
-        onDragOver={(event) => event.preventDefault()}
+        onDragOver={(event) => {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+        }}
         onDrop={(event) => {
           event.preventDefault();
           event.stopPropagation();
           const key = event.dataTransfer.getData("text/plain");
           if (!key) return;
-          insertPalette(key, isContainer(node.kind) ? node.id : undefined);
+          if (isContainer(node.kind)) insertPalette(key, node.id);
+          else if (parentId != null && index != null) insertPalette(key, parentId, index + 1);
+          else insertPalette(key);
           selectNode(node.id);
         }}
       >
@@ -92,8 +97,8 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
           </div>
         ) : null}
       </div>
-      {node.children?.map((child) => (
-        <TreeRows key={child.id} node={child} depth={depth + 1} />
+      {node.children?.map((child, childIndex) => (
+        <TreeRows key={child.id} node={child} depth={depth + 1} parentId={node.id} index={childIndex} />
       ))}
     </div>
   );
@@ -164,7 +169,10 @@ export function Sidebar() {
                         key={item.key}
                         type="button"
                         draggable
-                        onDragStart={(event) => event.dataTransfer.setData("text/plain", item.key)}
+                        onDragStart={(event) => {
+                          event.dataTransfer.setData("text/plain", item.key);
+                          event.dataTransfer.effectAllowed = "copy";
+                        }}
                         onClick={() => insertPalette(item.key)}
                         className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-card"
                       >
