@@ -1,5 +1,5 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
-import { Check, ChevronDown } from "lucide-react";
+import { IconIconCheck, IconIconChevronDown } from "@tabler/icons-react";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +17,7 @@ function SelectTrigger({ className, children, ...props }: ComponentPropsWithoutR
     >
       {children}
       <SelectPrimitive.Icon asChild>
-        <ChevronDown className="size-4 text-muted-foreground" />
+        <IconChevronDown className="size-4 text-muted-foreground" />
       </SelectPrimitive.Icon>
     </SelectPrimitive.Trigger>
   );
@@ -51,7 +51,7 @@ function SelectItem({ className, children, ...props }: ComponentPropsWithoutRef<
     >
       <span className="absolute right-2 flex size-4 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
-          <Check className="size-4" />
+          <IconCheck className="size-4" />
         </SelectPrimitive.ItemIndicator>
       </span>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
