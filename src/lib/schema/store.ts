@@ -7,6 +7,7 @@ import {
   findNode,
   insertNode,
   moveNode,
+  relocateNode,
   normalizeNode,
   parentOf,
   patchNode,
@@ -47,6 +48,7 @@ interface WorkbenchState {
   setUseClient: (useClient: boolean) => void;
   patchSelected: (props: Partial<NodeProps>) => void;
   moveSelected: (direction: "up" | "down" | "nest" | "unnest") => void;
+  relocateNode: (id: string, parentId: string, index?: number) => void;
   removeSelected: () => void;
   removeNode: (id: string) => void;
   duplicateSelected: () => void;
@@ -107,6 +109,15 @@ export const useWorkbench = create<WorkbenchState>((set, get) => ({
     const id = get().selectedNodeId;
     if (!id) return;
     commit(get, set, (schema) => ({ ...schema, rootNode: moveNode(schema.rootNode, id, direction) }));
+  },
+  relocateNode: (id, parentId, index) => {
+    if (!id || !parentId) return;
+    commit(
+      get,
+      set,
+      (schema) => ({ ...schema, rootNode: relocateNode(schema.rootNode, id, parentId, index) }),
+      id,
+    );
   },
   removeSelected: () => {
     const id = get().selectedNodeId;

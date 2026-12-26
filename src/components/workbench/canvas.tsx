@@ -18,6 +18,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SAMPLE_ASSETS } from "@/lib/schema/sample-assets";
 import { dependencyCommand, serializeToTsx } from "@/lib/schema/serialize";
 import { useWorkbench, type Viewport } from "@/lib/schema/store";
+import { beginNodeDrag, draggedNodeId, isNodeDrag } from "@/components/workbench/node-drag";
 import { findNode, nodeLabel, parentOf } from "@/lib/schema/tree";
 import { isContainer, type AssetItem } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
@@ -45,6 +46,8 @@ export function Canvas() {
   const selectNode = useWorkbench((state) => state.selectNode);
   const removeNode = useWorkbench((state) => state.removeNode);
   const insertPalette = useWorkbench((state) => state.insertPalette);
+  const relocateNode = useWorkbench((state) => state.relocateNode);
+  const previewRef = useRef<HTMLDivElement>(null);
   const rename = useWorkbench((state) => state.rename);
   const setUseClient = useWorkbench((state) => state.setUseClient);
   const code = useComponentSource();
@@ -71,6 +74,35 @@ export function Canvas() {
       objectUrl.current = null;
     }
   }, [schema.id]);
+
+  useEffect(() => {
+    const root = previewRef.current;
+    if (!root) return;
+    const mark = () => {
+      root.querySelectorAll<HTMLElement>("[data-node-id]").forEach((element) => {
+        const id = element.getAttribute("data-node-id");
+        element.draggable = Boolean(id && id !== schema.rootNode.id);
+      });
+    };
+    const onDragStart = (event: DragEvent) => {
+      const host = (event.target as HTMLElement | null)?.closest("[data-node-id]");
+      const id = host?.getAttribute("data-node-id");
+      if (!id || id === schema.rootNode.id) {
+        event.preventDefault();
+        return;
+      }
+      beginNodeDrag(event, id);
+      selectNode(id);
+    };
+    mark();
+    const observer = new MutationObserver(mark);
+    observer.observe(root, { childList: true, subtree: true });
+    root.addEventListener("dragstart", onDragStart);
+    return () => {
+      observer.disconnect();
+      root.removeEventListener("dragstart", onDragStart);
+    };
+  }, [schema.rootNode, selectNode]);
 
   function log(message: string) {
     setEvents((current) => [{ id: `${Date.now()}`, message }, ...current].slice(0, 6));
@@ -209,6 +241,7 @@ export function Canvas() {
       <TabsContent value="preview" className="flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1 overflow-auto p-4 draft-surface", previewTheme === "dark" && "dark")}>
           <div
+            ref={previewRef}
             className={cn(
               "mx-auto bg-background text-foreground",
               viewport === "mobile" && "w-full max-w-frame-sm",
@@ -217,15 +250,25 @@ export function Canvas() {
             )}
             onDragOver={(event) => {
               event.preventDefault();
-              event.dataTransfer.dropEffect = "copy";
+              event.dataTransfer.dropEffect = isNodeDrag(event.dataTransfer) ? "move" : "copy";
             }}
             onDrop={(event) => {
               event.preventDefault();
-              const key = event.dataTransfer.getData("text/plain");
-              if (!key) return;
               const host = (event.target as HTMLElement).closest("[data-node-id]");
               const nodeId = host?.getAttribute("data-node-id") ?? schema.rootNode.id;
               const node = findNode(schema.rootNode, nodeId) ?? schema.rootNode;
+              const moved = draggedNodeId(event.dataTransfer);
+              if (moved) {
+                if (moved === node.id) return;
+                if (isContainer(node.kind)) relocateNode(moved, node.id);
+                else {
+                  const parent = parentOf(schema.rootNode, node.id);
+                  relocateNode(moved, parent?.parentId ?? schema.rootNode.id, parent ? parent.index + 1 : undefined);
+                }
+                return;
+              }
+              const key = event.dataTransfer.getData("text/plain");
+              if (!key) return;
               if (isContainer(node.kind)) {
                 insertPalette(key, node.id);
               } else {
@@ -257,7 +300,11 @@ export function Canvas() {
               <p className="mt-3 text-sm text-muted-foreground text-pretty">
                 Nothing placed yet. Add a layout or primitive from the palette.
               </p>
-            ) : null}
+            ) : (
+              <p className="mt-3 text-xs text-muted-foreground text-pretty">
+                Drag a placed component onto another spot to move it. Drop it on a row, column, or card to put it inside.
+              </p>
+            )}
           </div>
         </div>
         <div className="max-h-48 overflow-auto border-t border-border bg-card px-4 py-3">

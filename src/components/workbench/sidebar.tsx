@@ -13,6 +13,7 @@ import { IconByName } from "@/lib/icons";
 import { PALETTE, PALETTE_GROUPS } from "@/lib/schema/palette";
 import { isStarter, useWorkbench } from "@/lib/schema/store";
 import { nodeLabel } from "@/lib/schema/tree";
+import { beginNodeDrag, draggedNodeId, isNodeDrag } from "@/components/workbench/node-drag";
 import { isContainer, type SchemaNode } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
@@ -24,6 +25,7 @@ function TreeRows({ node, depth, parentId, index }: { node: SchemaNode; depth: n
   const duplicateSelected = useWorkbench((state) => state.duplicateSelected);
   const removeNode = useWorkbench((state) => state.removeNode);
   const insertPalette = useWorkbench((state) => state.insertPalette);
+  const relocateNode = useWorkbench((state) => state.relocateNode);
   const selected = selectedId === node.id;
   const rootId = useWorkbench((state) => state.active().rootNode.id);
 
@@ -33,11 +35,19 @@ function TreeRows({ node, depth, parentId, index }: { node: SchemaNode; depth: n
         className={cn("min-w-0 rounded-md", selected && "bg-card shadow-lift")}
         onDragOver={(event) => {
           event.preventDefault();
-          event.dataTransfer.dropEffect = "copy";
+          event.dataTransfer.dropEffect = isNodeDrag(event.dataTransfer) ? "move" : "copy";
         }}
         onDrop={(event) => {
           event.preventDefault();
           event.stopPropagation();
+          const moved = draggedNodeId(event.dataTransfer);
+          if (moved) {
+            if (moved === node.id) return;
+            if (isContainer(node.kind)) relocateNode(moved, node.id);
+            else if (parentId != null && index != null) relocateNode(moved, parentId, index + 1);
+            else relocateNode(moved, node.id);
+            return;
+          }
           const key = event.dataTransfer.getData("text/plain");
           if (!key) return;
           if (isContainer(node.kind)) insertPalette(key, node.id);
@@ -49,6 +59,12 @@ function TreeRows({ node, depth, parentId, index }: { node: SchemaNode; depth: n
         <div className="flex min-w-0 items-center gap-1">
           <button
             type="button"
+            draggable={node.id !== rootId}
+            onDragStart={(event) => {
+              if (node.id === rootId) return;
+              beginNodeDrag(event, node.id);
+              selectNode(node.id);
+            }}
             onClick={() => selectNode(node.id)}
             className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm"
             style={{ paddingLeft: `${depth + 0.5}rem` }}

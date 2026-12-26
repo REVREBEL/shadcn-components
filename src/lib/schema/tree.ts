@@ -121,6 +121,22 @@ export function duplicateNode(root: SchemaNode, id: string): SchemaNode {
   return insertNode(root, found.parent.id, cloneNode(found.node), found.index + 1);
 }
 
+function holds(node: SchemaNode, id: string): boolean {
+  if (node.id === id) return true;
+  return node.children?.some((child) => holds(child, id)) ?? false;
+}
+
+export function relocateNode(root: SchemaNode, id: string, parentId: string, index?: number): SchemaNode {
+  if (id === root.id || id === parentId) return root;
+  const moving = findNode(root, id);
+  const parent = findNode(root, parentId);
+  const from = parentOf(root, id);
+  if (!moving || !parent || !from || !CONTAINER_KINDS.has(parent.kind) || holds(moving, parentId)) return root;
+  let at = index;
+  if (from.parentId === parentId && at != null && from.index < at) at -= 1;
+  return insertNode(deleteNode(root, id), parentId, moving, at);
+}
+
 export function moveNode(root: SchemaNode, id: string, direction: "up" | "down" | "nest" | "unnest"): SchemaNode {
   const found = locate(root, id);
   if (!found?.parent) return root;
