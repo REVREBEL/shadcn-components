@@ -1,5 +1,4 @@
 import * as SelectPrimitive from "@radix-ui/react-select";
-<<<<<<< HEAD
 import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import type { ComponentPropsWithoutRef } from "react";
 import { cn } from "@/lib/utils";
