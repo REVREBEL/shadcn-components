@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { nodeClassName } from "@/lib/schema/classes";
 import { filterAssets } from "@/lib/schema/sample-assets";
 import type { AssetItem, NodeProps, SchemaNode } from "@/lib/schema/types";
-import { LucideByName } from "@/lib/icons";
+import { IconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
 export interface Runtime {
@@ -133,7 +133,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
   }
 
   if (node.kind === "icon") {
-    return frame(node, runtime, "inline-flex", <LucideByName name={node.props.icon} className={className} />);
+    return frame(node, runtime, "inline-flex", <IconByName name={node.props.icon} className={className} />);
   }
 
   if (node.kind === "text") {
@@ -172,7 +172,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
       >
         {node.props.role === "preview" && runtime.active ? <AvatarImage src={runtime.active} alt="" /> : null}
         <AvatarFallback>
-          <LucideByName name={node.props.icon || "ImageIcon"} className="size-5 text-muted-foreground" />
+          <IconByName name={node.props.icon || "ImageIcon"} className="size-5 text-muted-foreground" />
         </AvatarFallback>
       </Avatar>
     );
@@ -192,7 +192,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
         }}
         className={cn(runtime.selectedId === node.id && "ring-2 ring-primary ring-offset-2 ring-offset-background")}
       >
-        {node.props.icon ? <LucideByName name={node.props.icon} /> : null}
+        {node.props.icon ? <IconByName name={node.props.icon} /> : null}
         {node.props.label}
       </Button>
     );

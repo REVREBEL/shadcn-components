@@ -1,5 +1,13 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Monitor, Moon, Smartphone, Sun, Tablet, Trash2 } from "lucide-react";
+import {
+  IconDeviceDesktop,
+  IconDeviceMobile,
+  IconDeviceTablet,
+  IconMoon,
+  IconSun,
+  IconTrash,
+  type TablerIcon,
+} from "@tabler/icons-react";
 import { toast } from "sonner";
 import { HighlightedCode } from "@/components/workbench/highlight";
 import { SchemaRenderer, type Runtime } from "@/components/workbench/renderer";
@@ -14,10 +22,10 @@ import { findNode, nodeLabel } from "@/lib/schema/tree";
 import type { AssetItem } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 
-const VIEWPORTS: { id: Viewport; label: string; icon: typeof Monitor }[] = [
-  { id: "desktop", label: "Desktop", icon: Monitor },
-  { id: "tablet", label: "Tablet", icon: Tablet },
-  { id: "mobile", label: "Mobile", icon: Smartphone },
+const VIEWPORTS: { id: Viewport; label: string; icon: TablerIcon }[] = [
+  { id: "desktop", label: "Desktop", icon: IconDeviceDesktop },
+  { id: "tablet", label: "Tablet", icon: IconDeviceTablet },
+  { id: "mobile", label: "Mobile", icon: IconDeviceMobile },
 ];
 
 export function useComponentSource() {
@@ -166,7 +174,7 @@ export function Canvas() {
           onClick={() => setPreviewTheme(previewTheme === "dark" ? "light" : "dark")}
           aria-label="Toggle preview theme"
         >
-          {previewTheme === "dark" ? <Sun /> : <Moon />}
+          {previewTheme === "dark" ? <IconSun /> : <IconMoon />}
           {previewTheme === "dark" ? "Light" : "Dark"}
         </Button>
         <label className="ml-auto flex items-center gap-2 text-sm text-muted-foreground">
@@ -189,7 +197,7 @@ export function Canvas() {
             onClick={() => removeNode(selectedNode.id)}
             aria-label={`Delete ${nodeLabel(selectedNode)}`}
           >
-            <Trash2 />
+            <IconTrash />
             Delete
           </Button>
         ) : null}

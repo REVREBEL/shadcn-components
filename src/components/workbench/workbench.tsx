@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Copy, Download, Frame, Package } from "lucide-react";
+import { IconCopy, IconDownload, IconFrame, IconPackage } from "@tabler/icons-react";
 import { toast, Toaster } from "sonner";
 import { Canvas, useComponentSource } from "@/components/workbench/canvas";
 import { Inspector } from "@/components/workbench/inspector";
@@ -60,7 +60,7 @@ export function Workbench() {
       <div className="flex h-dvh flex-col overflow-hidden bg-background text-foreground">
         <header className="flex items-center gap-3 border-b border-border bg-card px-3 py-2">
           <span className="grid size-11 place-items-center rounded-md bg-primary text-primary-foreground">
-            <Frame className="size-4" />
+            <IconFrame className="size-4" />
           </span>
           <div className="min-w-0 leading-tight">
             <p className="text-sm font-semibold tracking-tight">Stencil</p>
@@ -68,15 +68,15 @@ export function Workbench() {
           </div>
           <div className="ml-auto flex items-center gap-1">
             <Button size="lg" variant="default" onClick={copyCode} aria-label="Copy tsx">
-              <Copy />
+              <IconCopy />
               <span className="hidden sm:inline">Copy .tsx</span>
             </Button>
             <Button size="lg" variant="outline" onClick={downloadCode} aria-label="Download tsx">
-              <Download />
+              <IconDownload />
               <span className="hidden sm:inline">Download</span>
             </Button>
             <Button size="lg" variant="outline" onClick={() => setDepsOpen(true)} aria-label="Dependencies">
-              <Package />
+              <IconPackage />
               <span className="hidden md:inline">Dependencies</span>
             </Button>
           </div>

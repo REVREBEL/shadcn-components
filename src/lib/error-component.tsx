@@ -1,5 +1,6 @@
 import type { ErrorComponentProps } from "@tanstack/react-router";
-import { IconAlertTriangle } from "@tabler/icons-react"; //
+<<<<<<< HEAD
+import { IconAlertTriangle } from "@tabler/icons-react";
 
 const FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
 

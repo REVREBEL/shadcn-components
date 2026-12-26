@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Trash2 } from "lucide-react";
+import { IconTrash } from "@tabler/icons-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,7 +8,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { refineSchema } from "@/lib/ai/refine";
-import { ICON_NAMES, LucideByName } from "@/lib/icons";
+import { ICON_NAMES, IconByName } from "@/lib/icons";
 import { useWorkbench } from "@/lib/schema/store";
 import { findNode } from "@/lib/schema/tree";
 import type { NodeProps, Scale } from "@/lib/schema/types";
@@ -159,7 +159,7 @@ export function Inspector() {
                 onClick={() => removeNode(node.id)}
                 aria-label={`Delete ${node.kind}`}
               >
-                <Trash2 />
+                <IconTrash />
                 Delete
               </Button>
             )}
@@ -212,7 +212,7 @@ export function Inspector() {
                       onClick={() => patch({ icon: name })}
                       className={`grid size-11 place-items-center rounded-md ${props.icon === name ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
                     >
-                      <LucideByName name={name} className="size-4" />
+                      <IconByName name={name} className="size-4" />
                     </button>
                   ))}
                 </div>

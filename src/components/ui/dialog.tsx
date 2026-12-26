@@ -1,5 +1,5 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { X } from "lucide-react";
+import { IconX } from "@tabler/icons-react";
 import type { ComponentPropsWithoutRef, HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
@@ -29,7 +29,7 @@ function DialogContent({ className, children, ...props }: ComponentPropsWithoutR
       >
         {children}
         <DialogPrimitive.Close className="absolute top-3 right-3 inline-flex size-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground">
-          <X className="size-4" />
+          <IconX className="size-4" />
           <span className="sr-only">Close</span>
         </DialogPrimitive.Close>
       </DialogPrimitive.Content>

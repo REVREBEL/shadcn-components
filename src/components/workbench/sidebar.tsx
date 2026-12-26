@@ -1,7 +1,15 @@
-import { ChevronDown, ChevronUp, ChevronsLeft, ChevronsRight, CopyPlus, Plus, Trash2 } from "lucide-react";
+import {
+  IconChevronDown,
+  IconChevronUp,
+  IconChevronsLeft,
+  IconChevronsRight,
+  IconCopyPlus,
+  IconPlus,
+  IconTrash,
+} from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { LucideByName } from "@/lib/icons";
+import { IconByName } from "@/lib/icons";
 import { PALETTE } from "@/lib/schema/palette";
 import { isStarter, useWorkbench } from "@/lib/schema/store";
 import { nodeLabel } from "@/lib/schema/tree";
@@ -53,23 +61,23 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
                 removeNode(node.id);
               }}
             >
-              <Trash2 />
+              <IconTrash />
             </Button>
           )}
         </div>
         {selected ? (
           <div className="flex flex-wrap gap-1 px-2 pb-2">
             <Button size="icon" variant="ghost" aria-label="Move up" onClick={() => moveSelected("up")}>
-              <ChevronUp />
+              <IconChevronUp />
             </Button>
             <Button size="icon" variant="ghost" aria-label="Move down" onClick={() => moveSelected("down")}>
-              <ChevronDown />
+              <IconChevronDown />
             </Button>
             <Button size="icon" variant="ghost" aria-label="Nest into previous" onClick={() => moveSelected("nest")}>
-              <ChevronsRight />
+              <IconChevronsRight />
             </Button>
             <Button size="icon" variant="ghost" aria-label="Unnest" onClick={() => moveSelected("unnest")}>
-              <ChevronsLeft />
+              <IconChevronsLeft />
             </Button>
             <Button
               size="icon"
@@ -78,7 +86,7 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
               disabled={node.id === rootId}
               onClick={duplicateSelected}
             >
-              <CopyPlus />
+              <IconCopyPlus />
             </Button>
           </div>
         ) : null}
@@ -106,7 +114,7 @@ export function Sidebar() {
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Templates</h2>
             <Button size="sm" variant="outline" onClick={newComponent}>
-              <Plus />
+              <IconPlus />
               New
             </Button>
           </div>
@@ -146,7 +154,7 @@ export function Sidebar() {
                   className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-card"
                 >
                   <span className="grid size-8 place-items-center rounded-md bg-card text-primary shadow-lift">
-                    <LucideByName name={item.icon} className="size-4" />
+                    <IconByName name={item.icon} className="size-4" />
                   </span>
                   <span>
                     <span className="block text-sm font-medium">{item.label}</span>

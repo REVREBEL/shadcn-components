@@ -1,3 +1,4 @@
+import { tablerExportName } from "../icons";
 import { nodeClassName } from "./classes";
 import { SAMPLE_ASSETS } from "./sample-assets";
 import { analyze, resolveSchema } from "./tree";
@@ -83,7 +84,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
   } else if (node.kind === "separator") {
     jsx = `${pad}<Separator />`;
   } else if (node.kind === "icon") {
-    const icon = node.props.icon || "ImageIcon";
+    const icon = tablerExportName(node.props.icon || "ImageIcon");
     jsx = `${pad}<${icon}${classAttr(node, false)} aria-hidden="true" />`;
   } else if (node.kind === "text") {
     const fallback = jsxText(node.props.text ?? "");
@@ -101,7 +102,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
       jsx = `${pad}{active && meta ? (\n${pad}  <Badge${variant}>{meta}</Badge>\n${pad}) : null}`;
     }
   } else if (node.kind === "avatar") {
-    const icon = node.props.icon || "ImageIcon";
+    const icon = tablerExportName(node.props.icon || "ImageIcon");
     const image =
       node.props.role === "preview"
         ? `\n${pad}  {active ? <AvatarImage src={active} alt="" /> : null}`
@@ -110,7 +111,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
   } else if (node.kind === "button") {
     const variant = node.props.variant && node.props.variant !== "default" ? `variant=${jsString(node.props.variant)}` : "";
     const size = node.props.size && node.props.size !== "default" ? `size=${jsString(node.props.size)}` : "";
-    const icon = node.props.icon ? `\n${pad}  <${node.props.icon} aria-hidden="true" />` : "";
+    const icon = node.props.icon ? `\n${pad}  <${tablerExportName(node.props.icon)} aria-hidden="true" />` : "";
     const label = node.props.label ? `\n${pad}  ${jsxText(node.props.label)}` : "";
     const buttonAttrs = attrs([
       `${pad}  type="button"`,
@@ -158,7 +159,7 @@ export function dependencyCommand(schema: ComponentSchema) {
   const add = flags.primitives.map((name) => SHADCN[name]).filter(Boolean);
   return {
     shadcn: add.length ? `npx shadcn@latest add ${add.join(" ")}` : "npx shadcn@latest add button",
-    npm: flags.icons.length ? "npm install lucide-react" : "",
+    npm: flags.icons.length ? "npm install @tabler/icons-react" : "",
     primitives: add,
   };
 }
@@ -174,7 +175,8 @@ export function serializeToTsx(input: ComponentSchema): string {
   const reactImport = reactImports(flags);
   if (reactImport) lines.push(reactImport);
   if (flags.icons.length) {
-    lines.push(`import { ${flags.icons.join(", ")} } from "lucide-react";`);
+    const iconImports = [...new Set(flags.icons.map((name) => tablerExportName(name)))].sort();
+    lines.push(`import { ${iconImports.join(", ")} } from "@tabler/icons-react";`);
   }
   if (flags.primitives.includes("avatar")) {
     lines.push(
