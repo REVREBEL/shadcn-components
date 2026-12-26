@@ -141,7 +141,7 @@ export function Sidebar() {
 
         <section className="flex flex-col gap-3">
           <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Palette</h2>
-          {(["Layout", "Primitives"] as const).map((group) => (
+          {(["Layout", "Primitives", "Forms", "Overlays"] as const).map((group) => (
             <div key={group} className="flex flex-col gap-1">
               <p className="text-xs text-muted-foreground">{group}</p>
               {PALETTE.filter((item) => item.group === group).map((item) => (

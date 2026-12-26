@@ -163,15 +163,40 @@ export function Inspector() {
                 Delete
               </Button>
             )}
-            {(node.kind === "button" || node.kind === "badge" || node.kind === "text" || node.kind === "dialog") && (
-              <Field label={node.kind === "dialog" ? "Title" : node.kind === "text" ? "Text" : "Label"}>
+            {(node.kind === "button" ||
+              node.kind === "badge" ||
+              node.kind === "text" ||
+              node.kind === "dialog" ||
+              node.kind === "label" ||
+              node.kind === "switch" ||
+              node.kind === "toggle" ||
+              node.kind === "progress" ||
+              node.kind === "input-group" ||
+              node.kind === "dropdown-menu" ||
+              node.kind === "popover" ||
+              node.kind === "tooltip") && (
+              <Field
+                label={
+                  node.kind === "dialog" || node.kind === "popover"
+                    ? "Title"
+                    : node.kind === "text" || node.kind === "label"
+                      ? "Text"
+                      : "Label"
+                }
+              >
                 <Input
-                  value={node.kind === "dialog" ? props.title ?? "" : node.kind === "text" ? props.text ?? "" : props.label ?? ""}
+                  value={
+                    node.kind === "dialog" || node.kind === "popover"
+                      ? props.title ?? ""
+                      : node.kind === "text" || node.kind === "label"
+                        ? props.text ?? ""
+                        : props.label ?? ""
+                  }
                   onChange={(event) =>
                     patch(
-                      node.kind === "dialog"
+                      node.kind === "dialog" || node.kind === "popover"
                         ? { title: event.target.value }
-                        : node.kind === "text"
+                        : node.kind === "text" || node.kind === "label"
                           ? { text: event.target.value }
                           : { label: event.target.value },
                     )
@@ -179,9 +204,41 @@ export function Inspector() {
                 />
               </Field>
             )}
-            {node.kind === "input" ? (
+            {node.kind === "input" ||
+            node.kind === "textarea" ||
+            node.kind === "select" ||
+            node.kind === "combobox" ||
+            node.kind === "input-group" ? (
               <Field label="Placeholder">
                 <Input value={props.placeholder ?? ""} onChange={(event) => patch({ placeholder: event.target.value })} />
+              </Field>
+            ) : null}
+            {node.kind === "select" ||
+            node.kind === "combobox" ||
+            node.kind === "toggle-group" ||
+            node.kind === "breadcrumb" ||
+            node.kind === "tabs" ||
+            node.kind === "dropdown-menu" ||
+            node.kind === "tooltip" ? (
+              <Field label={node.kind === "tooltip" ? "Hint" : "Options"}>
+                <Input value={props.text ?? ""} onChange={(event) => patch({ text: event.target.value })} />
+              </Field>
+            ) : null}
+            {node.kind === "switch" || node.kind === "toggle" ? (
+              <div className="flex items-center justify-between gap-3">
+                <Label>On</Label>
+                <Switch checked={Boolean(props.checked)} onCheckedChange={(checked) => patch({ checked: checked || undefined })} />
+              </div>
+            ) : null}
+            {node.kind === "progress" ? (
+              <Field label="Value">
+                <Input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={props.value ?? 40}
+                  onChange={(event) => patch({ value: Number(event.target.value) })}
+                />
               </Field>
             ) : null}
             {(node.kind === "button" || node.kind === "badge") && (

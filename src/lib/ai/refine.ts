@@ -10,8 +10,8 @@ Shape:
   "propsInterface": [{"name":"className","tsType":"string","optional":true}],
   "rootNode": {"id":"string","kind":"column","props":{},"children":[]}
 }
-Allowed kind: row, column, grid, card, button, avatar, input, badge, dialog, separator, icon, text, scroll-area, asset-grid.
-Useful props: label, text, title, placeholder, variant (default|secondary|outline|ghost|destructive), size (sm|default|lg|icon|xl), icon (PascalCase lucide name), action (none|triggerFileUpload|openAssetDialog|clearValue|customCallback), actionId, disableWhen (never|empty|filled), hideWhen, role (none|preview|meta|filename|search|title|description), bind, gap, align, justify, padding, border, rounded, columns, wrap, width (auto|full), stackOnMobile.
+Allowed kind: row, column, grid, card, button, avatar, input, badge, dialog, separator, icon, text, scroll-area, asset-grid, label, textarea, select, combobox, switch, toggle, toggle-group, input-group, calendar, progress, breadcrumb, tabs, dropdown-menu, popover, tooltip.
+Useful props: label, text, title, placeholder, variant (default|secondary|outline|ghost|destructive), size (sm|default|lg|icon|xl), icon (PascalCase lucide name), action (none|triggerFileUpload|openAssetDialog|clearValue|customCallback), actionId, disableWhen (never|empty|filled), hideWhen, role (none|preview|meta|filename|search|title|description), bind, gap, align, justify, padding, border, rounded, columns, wrap, width (auto|full), stackOnMobile, checked, value (0-100). Option lists for select, combobox, toggle-group, breadcrumb, tabs, and dropdown-menu go in text as comma-separated labels.
 gap and padding must be 0, 1, 2, 3, 4, 5, 6, or 8.
 Preserve ids of nodes you keep. Do not return HTML or TSX.`;
 

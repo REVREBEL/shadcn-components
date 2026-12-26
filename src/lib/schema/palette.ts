@@ -3,7 +3,7 @@ import { uid } from "./tree";
 
 export interface PaletteItem {
   key: string;
-  group: "Layout" | "Primitives";
+  group: "Layout" | "Primitives" | "Forms" | "Overlays";
   label: string;
   hint: string;
   icon: string;
@@ -25,6 +25,21 @@ export const PALETTE: PaletteItem[] = [
   { key: "dialog-picker", group: "Primitives", label: "Dialog Picker", hint: "Searchable icon dialog", icon: "LayoutGrid" },
   { key: "file-trigger", group: "Primitives", label: "File Trigger", hint: "Hidden file input", icon: "Upload" },
   { key: "separator", group: "Primitives", label: "Separator", hint: "Hairline divider", icon: "Minus" },
+  { key: "breadcrumb", group: "Layout", label: "Breadcrumb", hint: "Path of links", icon: "ArrowRight" },
+  { key: "tabs", group: "Layout", label: "Tabs", hint: "Switch between panels", icon: "PanelLeft" },
+  { key: "label", group: "Forms", label: "Label", hint: "Field caption", icon: "Type" },
+  { key: "textarea", group: "Forms", label: "Textarea", hint: "Multi-line text", icon: "Type" },
+  { key: "select", group: "Forms", label: "Select", hint: "Choose one option", icon: "ChevronDown" },
+  { key: "combobox", group: "Forms", label: "Combobox", hint: "Search and choose", icon: "Search" },
+  { key: "switch", group: "Forms", label: "Switch", hint: "On or off", icon: "SlidersHorizontal" },
+  { key: "toggle", group: "Forms", label: "Toggle", hint: "Pressed state", icon: "Check" },
+  { key: "toggle-group", group: "Forms", label: "Toggle Group", hint: "Exclusive choices", icon: "Grid2x2" },
+  { key: "input-group", group: "Forms", label: "Input Group", hint: "Field with an addon", icon: "Inbox" },
+  { key: "calendar", group: "Forms", label: "Calendar", hint: "Pick a date", icon: "Layers" },
+  { key: "progress", group: "Forms", label: "Progress", hint: "Completion bar", icon: "SlidersHorizontal" },
+  { key: "dropdown-menu", group: "Overlays", label: "Dropdown Menu", hint: "Actions in a menu", icon: "PanelLeft" },
+  { key: "popover", group: "Overlays", label: "Popover", hint: "Floating panel", icon: "Box" },
+  { key: "tooltip", group: "Overlays", label: "Tooltip", hint: "Hint on hover", icon: "Eye" },
 ];
 
 export function createPaletteNodes(key: string): SchemaNode[] {
@@ -59,6 +74,45 @@ export function createPaletteNodes(key: string): SchemaNode[] {
       ];
     case "separator":
       return [node("separator", { width: "full" })];
+    case "breadcrumb":
+      return [node("breadcrumb", { text: "Home, Library, Page" })];
+    case "tabs":
+      return [
+        node("tabs", { text: "Preview, Code", width: "full" }, [
+          node("text", { text: "Preview panel" }),
+          node("text", { text: "Code panel" }),
+        ]),
+      ];
+    case "label":
+      return [node("label", { text: "Label" })];
+    case "textarea":
+      return [node("textarea", { placeholder: "Write a note", width: "full" })];
+    case "select":
+      return [node("select", { placeholder: "Choose", text: "Design, Code, Ship", width: "full" })];
+    case "combobox":
+      return [node("combobox", { placeholder: "Search", text: "Design, Code, Ship", width: "full" })];
+    case "switch":
+      return [node("switch", { label: "Enabled", checked: false })];
+    case "toggle":
+      return [node("toggle", { label: "Bold" })];
+    case "toggle-group":
+      return [node("toggle-group", { text: "Day, Week, Month" })];
+    case "input-group":
+      return [node("input-group", { label: "https://", placeholder: "example.com", width: "full" })];
+    case "calendar":
+      return [node("calendar", {})];
+    case "progress":
+      return [node("progress", { label: "Progress", value: 40, width: "full" })];
+    case "dropdown-menu":
+      return [
+        node("dropdown-menu", { label: "Open menu", text: "Edit, Duplicate, Delete" }, [
+          node("text", { text: "Menu details" }),
+        ]),
+      ];
+    case "popover":
+      return [node("popover", { label: "Open panel", title: "Details" }, [node("text", { text: "Popover content" })])];
+    case "tooltip":
+      return [node("tooltip", { label: "Hover me", text: "More information" })];
     case "dialog-picker":
       return [
         node("button", {

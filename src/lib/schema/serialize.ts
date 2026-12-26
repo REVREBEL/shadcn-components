@@ -2,7 +2,7 @@ import { tablerExportName } from "../icons";
 import { nodeClassName } from "./classes";
 import { SAMPLE_ASSETS } from "./sample-assets";
 import { analyze, resolveSchema } from "./tree";
-import type { ComponentSchema, PropField, SchemaNode } from "./types";
+import { optionList, type ComponentSchema, type PropField, type SchemaNode } from "./types";
 
 const SHADCN: Record<string, string> = {
   button: "button",
@@ -13,6 +13,21 @@ const SHADCN: Record<string, string> = {
   card: "card",
   "scroll-area": "scroll-area",
   separator: "separator",
+  label: "label",
+  textarea: "textarea",
+  select: "select",
+  combobox: "combobox",
+  switch: "switch",
+  toggle: "toggle",
+  "toggle-group": "toggle-group",
+  "input-group": "input-group",
+  calendar: "calendar",
+  progress: "progress",
+  breadcrumb: "breadcrumb",
+  tabs: "tabs",
+  "dropdown-menu": "dropdown-menu",
+  popover: "popover",
+  tooltip: "tooltip",
 };
 
 function jsString(value: string) {
@@ -134,6 +149,70 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
     // The indent rewrite above is fragile. Emit children at level+2 properly instead.
     const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false)).join("\n");
     jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
+  } else if (node.kind === "label") {
+    jsx = `${pad}<Label>${jsxText(node.props.text ?? "Label")}</Label>`;
+  } else if (node.kind === "textarea") {
+    jsx = `${pad}<Textarea placeholder=${jsString(node.props.placeholder ?? "")}${classAttr(node, false)} />`;
+  } else if (node.kind === "select") {
+    const options = optionList(node.props.text, ["Design", "Code", "Ship"]);
+    const items = options
+      .map((option) => `${pad}    <SelectItem value=${jsString(option)}>${jsxText(option)}</SelectItem>`)
+      .join("\n");
+    jsx = `${pad}<Select defaultValue=${jsString(options[0] ?? "")}>\n${pad}  <SelectTrigger aria-label=${jsString(node.props.placeholder || "Select")}>\n${pad}    <SelectValue placeholder=${jsString(node.props.placeholder || "Choose")} />\n${pad}  </SelectTrigger>\n${pad}  <SelectContent>\n${items}\n${pad}  </SelectContent>\n${pad}</Select>`;
+  } else if (node.kind === "combobox") {
+    const options = optionList(node.props.text, ["Design", "Code", "Ship"]);
+    jsx = `${pad}<Combobox items={${JSON.stringify(options)}}>\n${pad}  <ComboboxInput placeholder=${jsString(node.props.placeholder || "Search")} />\n${pad}  <ComboboxContent>\n${pad}    <ComboboxEmpty>No results.</ComboboxEmpty>\n${pad}    <ComboboxList>\n${pad}      {(item) => (\n${pad}        <ComboboxItem key={item} value={item}>\n${pad}          {item}\n${pad}        </ComboboxItem>\n${pad}      )}\n${pad}    </ComboboxList>\n${pad}  </ComboboxContent>\n${pad}</Combobox>`;
+  } else if (node.kind === "switch") {
+    jsx = `${pad}<label className="flex items-center gap-2 text-sm">\n${pad}  <Switch${node.props.checked ? " defaultChecked" : ""} />\n${pad}  ${jsxText(node.props.label || "Switch")}\n${pad}</label>`;
+  } else if (node.kind === "toggle") {
+    jsx = `${pad}<Toggle${node.props.checked ? " defaultPressed" : ""}>${jsxText(node.props.label || "Toggle")}</Toggle>`;
+  } else if (node.kind === "toggle-group") {
+    const options = optionList(node.props.text, ["Day", "Week", "Month"]);
+    const items = options
+      .map((option) => `${pad}  <ToggleGroupItem value=${jsString(option)}>${jsxText(option)}</ToggleGroupItem>`)
+      .join("\n");
+    jsx = `${pad}<ToggleGroup defaultValue={[${jsString(options[0] ?? "")}]}>\n${items}\n${pad}</ToggleGroup>`;
+  } else if (node.kind === "input-group") {
+    jsx = `${pad}<InputGroup>\n${pad}  <InputGroupAddon>\n${pad}    <InputGroupText>${jsxText(node.props.label || "https://")}</InputGroupText>\n${pad}  </InputGroupAddon>\n${pad}  <InputGroupInput placeholder=${jsString(node.props.placeholder || "")} />\n${pad}</InputGroup>`;
+  } else if (node.kind === "calendar") {
+    jsx = `${pad}<Calendar mode="single" />`;
+  } else if (node.kind === "progress") {
+    jsx = `${pad}<Progress value={${node.props.value ?? 40}}>\n${pad}  <ProgressLabel>${jsxText(node.props.label || "Progress")}</ProgressLabel>\n${pad}  <ProgressValue />\n${pad}</Progress>`;
+  } else if (node.kind === "breadcrumb") {
+    const parts = optionList(node.props.text, ["Home", "Library", "Page"]);
+    const items = parts
+      .map((part, index) => {
+        const body =
+          index === parts.length - 1
+            ? `<BreadcrumbPage>${jsxText(part)}</BreadcrumbPage>`
+            : `<BreadcrumbLink href="#">${jsxText(part)}</BreadcrumbLink>`;
+        const sep = index < parts.length - 1 ? `\n${pad}    <BreadcrumbSeparator />` : "";
+        return `${pad}    <BreadcrumbItem>${body}</BreadcrumbItem>${sep}`;
+      })
+      .join("\n");
+    jsx = `${pad}<Breadcrumb>\n${pad}  <BreadcrumbList>\n${items}\n${pad}  </BreadcrumbList>\n${pad}</Breadcrumb>`;
+  } else if (node.kind === "tabs") {
+    const labels = optionList(node.props.text, ["Preview", "Code"]);
+    const triggers = labels
+      .map((label, index) => `${pad}    <TabsTrigger value=${jsString(String(index))}>${jsxText(label)}</TabsTrigger>`)
+      .join("\n");
+    const panels = labels
+      .map((label, index) => {
+        const child = node.children?.[index];
+        const body = child ? `\n${emitNode(child, level + 2, false)}\n${pad}  ` : jsxText(label);
+        return `${pad}  <TabsContent value=${jsString(String(index))}>${body}</TabsContent>`;
+      })
+      .join("\n");
+    jsx = `${pad}<Tabs defaultValue="0"${classAttr(node, false)}>\n${pad}  <TabsList>\n${triggers}\n${pad}  </TabsList>\n${panels}\n${pad}</Tabs>`;
+  } else if (node.kind === "dropdown-menu") {
+    const options = optionList(node.props.text, ["Edit", "Duplicate", "Delete"]);
+    const items = options.map((option) => `${pad}    <DropdownMenuItem>${jsxText(option)}</DropdownMenuItem>`).join("\n");
+    jsx = `${pad}<DropdownMenu>\n${pad}  <DropdownMenuTrigger>${jsxText(node.props.label || "Open menu")}</DropdownMenuTrigger>\n${pad}  <DropdownMenuContent>\n${items}\n${pad}  </DropdownMenuContent>\n${pad}</DropdownMenu>`;
+  } else if (node.kind === "popover") {
+    const popoverChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false)).join("\n");
+    jsx = `${pad}<Popover>\n${pad}  <PopoverTrigger>${jsxText(node.props.label || "Open panel")}</PopoverTrigger>\n${pad}  <PopoverContent>\n${pad}    <PopoverHeader>\n${pad}      <PopoverTitle>${jsxText(node.props.title || "Details")}</PopoverTitle>\n${pad}    </PopoverHeader>\n${popoverChildren}\n${pad}  </PopoverContent>\n${pad}</Popover>`;
+  } else if (node.kind === "tooltip") {
+    jsx = `${pad}<TooltipProvider>\n${pad}  <Tooltip>\n${pad}    <TooltipTrigger>${jsxText(node.props.label || "Hover me")}</TooltipTrigger>\n${pad}    <TooltipContent>${jsxText(node.props.text || "More information")}</TooltipContent>\n${pad}  </Tooltip>\n${pad}</TooltipProvider>`;
   } else if (node.kind === "asset-grid") {
     jsx = `${pad}<div${classAttr(node, false)}>\n${pad}  {filtered.length === 0 ? (\n${pad}    <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No icons match.</p>\n${pad}  ) : (\n${pad}    filtered.map((asset) => (\n${pad}      <button\n${pad}        key={asset.id}\n${pad}        type="button"\n${pad}        onClick={() => pickAsset(asset)}\n${pad}        className="flex min-h-11 flex-col items-center gap-2 rounded-lg border border-border bg-card p-3 text-center transition-colors hover:bg-muted"\n${pad}      >\n${pad}        <img src={asset.url} alt="" className="size-10 rounded-md object-cover outline outline-1 -outline-offset-1 outline-foreground/10" />\n${pad}        <span className="text-xs text-muted-foreground">{asset.name}</span>\n${pad}      </button>\n${pad}    ))\n${pad}  )}\n${pad}</div>`;
   }
@@ -196,6 +275,47 @@ export function serializeToTsx(input: ComponentSchema): string {
   if (flags.primitives.includes("input")) lines.push(`import { Input } from "@/components/ui/input";`);
   if (flags.primitives.includes("scroll-area")) lines.push(`import { ScrollArea } from "@/components/ui/scroll-area";`);
   if (flags.primitives.includes("separator")) lines.push(`import { Separator } from "@/components/ui/separator";`);
+  if (flags.primitives.includes("label")) lines.push(`import { Label } from "@/components/ui/label";`);
+  if (flags.primitives.includes("textarea")) lines.push(`import { Textarea } from "@/components/ui/textarea";`);
+  if (flags.primitives.includes("select")) {
+    lines.push(`import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";`);
+  }
+  if (flags.primitives.includes("combobox")) {
+    lines.push(
+      `import { Combobox, ComboboxContent, ComboboxEmpty, ComboboxInput, ComboboxItem, ComboboxList } from "@/components/ui/combobox";`,
+    );
+  }
+  if (flags.primitives.includes("switch")) lines.push(`import { Switch } from "@/components/ui/switch";`);
+  if (flags.primitives.includes("toggle")) lines.push(`import { Toggle } from "@/components/ui/toggle";`);
+  if (flags.primitives.includes("toggle-group")) {
+    lines.push(`import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";`);
+  }
+  if (flags.primitives.includes("input-group")) {
+    lines.push(`import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";`);
+  }
+  if (flags.primitives.includes("calendar")) lines.push(`import { Calendar } from "@/components/ui/calendar";`);
+  if (flags.primitives.includes("progress")) {
+    lines.push(`import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";`);
+  }
+  if (flags.primitives.includes("breadcrumb")) {
+    lines.push(
+      `import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";`,
+    );
+  }
+  if (flags.primitives.includes("tabs")) {
+    lines.push(`import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";`);
+  }
+  if (flags.primitives.includes("dropdown-menu")) {
+    lines.push(
+      `import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";`,
+    );
+  }
+  if (flags.primitives.includes("popover")) {
+    lines.push(`import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";`);
+  }
+  if (flags.primitives.includes("tooltip")) {
+    lines.push(`import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";`);
+  }
   lines.push(`import { cn } from "@/lib/utils";`, "");
 
   if (flags.assets) {

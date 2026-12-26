@@ -83,8 +83,16 @@ export function nodeClassName(node: SchemaNode): string {
       "text-muted-foreground",
     );
   }
-  if (node.kind === "input" && p.width === "full") {
-    /* width already applied */
+  if (
+    (node.kind === "textarea" ||
+      node.kind === "select" ||
+      node.kind === "combobox" ||
+      node.kind === "input-group" ||
+      node.kind === "progress" ||
+      node.kind === "tabs") &&
+    p.width === "full"
+  ) {
+    classes.push("w-full min-w-0");
   }
   return classes.join(" ");
 }

@@ -30,7 +30,22 @@ export type NodeKind =
   | "icon"
   | "text"
   | "scroll-area"
-  | "asset-grid";
+  | "asset-grid"
+  | "label"
+  | "textarea"
+  | "select"
+  | "combobox"
+  | "switch"
+  | "toggle"
+  | "toggle-group"
+  | "input-group"
+  | "calendar"
+  | "progress"
+  | "breadcrumb"
+  | "tabs"
+  | "dropdown-menu"
+  | "popover"
+  | "tooltip";
 
 export type Scale = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8;
 
@@ -58,6 +73,8 @@ export interface NodeProps {
   wrap?: boolean;
   width?: "auto" | "full";
   stackOnMobile?: boolean;
+  checked?: boolean;
+  value?: number;
 }
 
 export interface SchemaNode {
@@ -111,6 +128,21 @@ export const NODE_KINDS: NodeKind[] = [
   "text",
   "scroll-area",
   "asset-grid",
+  "label",
+  "textarea",
+  "select",
+  "combobox",
+  "switch",
+  "toggle",
+  "toggle-group",
+  "input-group",
+  "calendar",
+  "progress",
+  "breadcrumb",
+  "tabs",
+  "dropdown-menu",
+  "popover",
+  "tooltip",
 ];
 
 export const CONTAINER_KINDS = new Set<NodeKind>([
@@ -120,7 +152,19 @@ export const CONTAINER_KINDS = new Set<NodeKind>([
   "card",
   "dialog",
   "scroll-area",
+  "tabs",
+  "dropdown-menu",
+  "popover",
+  "tooltip",
 ]);
+
+export function optionList(text: string | undefined, fallback: string[]) {
+  const parts = (text ?? "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return parts.length ? parts : fallback;
+}
 
 export const SCALES: Scale[] = [0, 1, 2, 3, 4, 5, 6, 8];
 

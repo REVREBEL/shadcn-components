@@ -85,10 +85,13 @@ function InputGroupButton({
   type = "button",
   variant = "ghost",
   size = "xs",
+  render,
+  children,
   ...props
 }: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
   VariantProps<typeof inputGroupButtonVariants> & {
     type?: "button" | "submit" | "reset"
+    render?: React.ReactElement
   }) {
   return (
     <Button
@@ -96,8 +99,11 @@ function InputGroupButton({
       data-size={size}
       variant={variant}
       className={cn(inputGroupButtonVariants({ size }), className)}
+      asChild={Boolean(render)}
       {...props}
-    />
+    >
+      {render ?? children}
+    </Button>
   )
 }
 

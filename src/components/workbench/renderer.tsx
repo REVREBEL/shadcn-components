@@ -1,15 +1,49 @@
 import type { MouseEvent, ReactNode } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
 import { Card } from "@/components/ui/card";
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@/components/ui/combobox";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@/components/ui/input-group";
+import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from "@/components/ui/popover";
+import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { Toggle } from "@/components/ui/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { nodeClassName } from "@/lib/schema/classes";
 import { filterAssets } from "@/lib/schema/sample-assets";
-import type { AssetItem, NodeProps, SchemaNode } from "@/lib/schema/types";
+import { optionList, type AssetItem, type NodeProps, type SchemaNode } from "@/lib/schema/types";
 import { IconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 
@@ -279,6 +313,239 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
           </button>
         ))
       ),
+    );
+  }
+
+  if (node.kind === "label") {
+    return (
+      <Label
+        data-node-id={node.id}
+        onClick={(event) => select(event, node, runtime)}
+        className={cn(runtime.selectedId === node.id && "ring-2 ring-primary")}
+      >
+        {node.props.text || "Label"}
+      </Label>
+    );
+  }
+
+  if (node.kind === "textarea") {
+    return (
+      <Textarea
+        data-node-id={node.id}
+        onClick={(event) => select(event, node, runtime)}
+        placeholder={node.props.placeholder}
+        aria-label={node.props.placeholder || "Textarea"}
+        className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary")}
+      />
+    );
+  }
+
+  if (node.kind === "select") {
+    const options = optionList(node.props.text, ["Design", "Code", "Ship"]);
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className={className}>
+        <Select defaultValue={options[0]}>
+          <SelectTrigger aria-label={node.props.placeholder || "Select"}>
+            <SelectValue placeholder={node.props.placeholder || "Choose"} />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((option) => (
+              <SelectItem key={option} value={option}>
+                {option}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    );
+  }
+
+  if (node.kind === "combobox") {
+    const options = optionList(node.props.text, ["Design", "Code", "Ship"]);
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className={className}>
+        <Combobox items={options}>
+          <ComboboxInput placeholder={node.props.placeholder || "Search"} aria-label={node.props.placeholder || "Combobox"} />
+          <ComboboxContent>
+            <ComboboxEmpty>No results.</ComboboxEmpty>
+            <ComboboxList>
+              {(item: string) => (
+                <ComboboxItem key={item} value={item}>
+                  {item}
+                </ComboboxItem>
+              )}
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>
+    );
+  }
+
+  if (node.kind === "switch") {
+    return (
+      <label
+        data-node-id={node.id}
+        onClick={(event) => select(event, node, runtime)}
+        className={cn("flex min-h-11 items-center gap-2 text-sm", runtime.selectedId === node.id && "ring-2 ring-primary")}
+      >
+        <Switch defaultChecked={Boolean(node.props.checked)} />
+        {node.props.label || "Switch"}
+      </label>
+    );
+  }
+
+  if (node.kind === "toggle") {
+    return (
+      <Toggle
+        data-node-id={node.id}
+        defaultPressed={Boolean(node.props.checked)}
+        onClick={(event) => select(event, node, runtime)}
+        className={cn(runtime.selectedId === node.id && "ring-2 ring-primary")}
+      >
+        {node.props.label || "Toggle"}
+      </Toggle>
+    );
+  }
+
+  if (node.kind === "toggle-group") {
+    const options = optionList(node.props.text, ["Day", "Week", "Month"]);
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)}>
+        <ToggleGroup defaultValue={[options[0]]} aria-label="Toggle group">
+          {options.map((option) => (
+            <ToggleGroupItem key={option} value={option}>
+              {option}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </div>
+    );
+  }
+
+  if (node.kind === "input-group") {
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className={className}>
+        <InputGroup>
+          <InputGroupAddon>
+            <InputGroupText>{node.props.label || "https://"}</InputGroupText>
+          </InputGroupAddon>
+          <InputGroupInput placeholder={node.props.placeholder || "example.com"} aria-label={node.props.placeholder || "Input"} />
+        </InputGroup>
+      </div>
+    );
+  }
+
+  if (node.kind === "calendar") {
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className="w-fit rounded-md">
+        <Calendar mode="single" className={cn(runtime.selectedId === node.id && "ring-2 ring-primary")} />
+      </div>
+    );
+  }
+
+  if (node.kind === "progress") {
+    const value = node.props.value ?? 40;
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className={className}>
+        <Progress value={value}>
+          <ProgressLabel>{node.props.label || "Progress"}</ProgressLabel>
+          <ProgressValue />
+        </Progress>
+      </div>
+    );
+  }
+
+  if (node.kind === "breadcrumb") {
+    const parts = optionList(node.props.text, ["Home", "Library", "Page"]);
+    return (
+      <Breadcrumb data-node-id={node.id} onClick={(event) => select(event, node, runtime)}>
+        <BreadcrumbList>
+          {parts.map((part, index) => (
+            <span key={`${part}-${index}`} className="contents">
+              <BreadcrumbItem>
+                {index === parts.length - 1 ? <BreadcrumbPage>{part}</BreadcrumbPage> : <BreadcrumbLink href="#">{part}</BreadcrumbLink>}
+              </BreadcrumbItem>
+              {index < parts.length - 1 ? <BreadcrumbSeparator /> : null}
+            </span>
+          ))}
+        </BreadcrumbList>
+      </Breadcrumb>
+    );
+  }
+
+  if (node.kind === "tabs") {
+    const labels = optionList(node.props.text, ["Preview", "Code"]);
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className={className}>
+        <Tabs defaultValue="0">
+          <TabsList>
+            {labels.map((label, index) => (
+              <TabsTrigger key={label} value={String(index)}>
+                {label}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {labels.map((label, index) => (
+            <TabsContent key={label} value={String(index)} className="pt-3">
+              {node.children?.[index] ? <SchemaRenderer node={node.children[index]} runtime={runtime} /> : label}
+            </TabsContent>
+          ))}
+        </Tabs>
+      </div>
+    );
+  }
+
+  if (node.kind === "dropdown-menu") {
+    const options = optionList(node.props.text, ["Edit", "Duplicate", "Delete"]);
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className="grid gap-2">
+        <DropdownMenu>
+          <DropdownMenuTrigger className="inline-flex h-11 items-center rounded-md border border-border bg-card px-4 text-sm">
+            {node.props.label || "Open menu"}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {options.map((option) => (
+              <DropdownMenuItem key={option}>{option}</DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+        {kids}
+      </div>
+    );
+  }
+
+  if (node.kind === "popover") {
+    return (
+      <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className="grid gap-2">
+        <Popover>
+          <PopoverTrigger className="inline-flex h-11 items-center rounded-md border border-border bg-card px-4 text-sm">
+            {node.props.label || "Open panel"}
+          </PopoverTrigger>
+          <PopoverContent>
+            <PopoverHeader>
+              <PopoverTitle>{node.props.title || "Details"}</PopoverTitle>
+            </PopoverHeader>
+            {kids}
+          </PopoverContent>
+        </Popover>
+      </div>
+    );
+  }
+
+  if (node.kind === "tooltip") {
+    return (
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger
+            data-node-id={node.id}
+            onClick={(event) => select(event, node, runtime)}
+            className="inline-flex h-11 items-center rounded-md border border-border bg-card px-4 text-sm"
+          >
+            {node.props.label || "Hover me"}
+          </TooltipTrigger>
+          <TooltipContent>{node.props.text || "More information"}</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     );
   }
 

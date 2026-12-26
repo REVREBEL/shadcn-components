@@ -176,6 +176,21 @@ const PRIMITIVE_ORDER = [
   "card",
   "scroll-area",
   "separator",
+  "label",
+  "textarea",
+  "select",
+  "combobox",
+  "switch",
+  "toggle",
+  "toggle-group",
+  "input-group",
+  "calendar",
+  "progress",
+  "breadcrumb",
+  "tabs",
+  "dropdown-menu",
+  "popover",
+  "tooltip",
 ];
 
 export function analyze(root: SchemaNode): TreeFlags {
@@ -350,6 +365,10 @@ export function normalizeNode(value: unknown): SchemaNode | null {
   if (propsIn.stackOnMobile === true) props.stackOnMobile = true;
   if (propsIn.width === "full" || propsIn.width === "auto") props.width = propsIn.width;
   if (typeof propsIn.columns === "number") props.columns = Math.max(1, Math.min(6, Math.round(propsIn.columns)));
+  if (propsIn.checked === true) props.checked = true;
+  if (typeof propsIn.value === "number" && Number.isFinite(propsIn.value)) {
+    props.value = Math.max(0, Math.min(100, Math.round(propsIn.value)));
+  }
   const children = Array.isArray(raw.children)
     ? raw.children.map(normalizeNode).filter((child): child is SchemaNode => Boolean(child))
     : undefined;
