@@ -163,6 +163,13 @@ export function Inspector() {
                 Delete
               </Button>
             )}
+            <Field label="Database notation">
+              <Input
+                value={props.databaseNotation ?? ""}
+                placeholder="Table or API, such as users or GET /api/icons"
+                onChange={(event) => patch({ databaseNotation: event.target.value || undefined })}
+              />
+            </Field>
             {(node.kind === "button" ||
               node.kind === "badge" ||
               node.kind === "text" ||
@@ -381,13 +388,29 @@ export function Inspector() {
               </>
             )}
             {node.kind === "row" ? (
-              <div className="flex items-center justify-between gap-3">
-                <Label>Stack on mobile</Label>
-                <Switch
-                  checked={Boolean(props.stackOnMobile)}
-                  onCheckedChange={(checked) => patch({ stackOnMobile: checked || undefined })}
+              <>
+                <Choice
+                  label="Number of rows"
+                  value={String(props.rows ?? 1)}
+                  options={[1, 2, 3, 4, 5, 6].map((value) => ({ value: String(value), label: String(value) }))}
+                  onChange={(value) => patch({ rows: Number(value) })}
                 />
-              </div>
+                <div className="flex items-center justify-between gap-3">
+                  <Label>Stack on mobile</Label>
+                  <Switch
+                    checked={Boolean(props.stackOnMobile)}
+                    onCheckedChange={(checked) => patch({ stackOnMobile: checked || undefined })}
+                  />
+                </div>
+              </>
+            ) : null}
+            {node.kind === "column" ? (
+              <Choice
+                label="Number of columns"
+                value={String(props.columns ?? 1)}
+                options={[1, 2, 3, 4, 5, 6].map((value) => ({ value: String(value), label: String(value) }))}
+                onChange={(value) => patch({ columns: Number(value) })}
+              />
             ) : null}
             {(node.kind === "grid" || node.kind === "asset-grid") && (
               <Choice

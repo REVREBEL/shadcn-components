@@ -110,11 +110,13 @@ export interface NodeProps {
   border?: boolean;
   rounded?: boolean;
   columns?: number;
+  rows?: number;
   wrap?: boolean;
   width?: "auto" | "full";
   stackOnMobile?: boolean;
   checked?: boolean;
   value?: number;
+  databaseNotation?: string;
 }
 
 export interface SchemaNode {

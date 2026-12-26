@@ -31,6 +31,20 @@ const COLS: Record<number, string> = {
   6: "grid-cols-6",
 };
 
+const ROWS: Record<number, string> = {
+  1: "grid-rows-1",
+  2: "grid-rows-2",
+  3: "grid-rows-3",
+  4: "grid-rows-4",
+  5: "grid-rows-5",
+  6: "grid-rows-6",
+};
+
+function count(value: number | undefined, fallback: number) {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.min(6, Math.max(1, Math.round(value)));
+}
+
 function scale(value: number | undefined, fallback: Scale): Scale {
   if (value === 0 || value === 1 || value === 2 || value === 3 || value === 4 || value === 5 || value === 6 || value === 8) {
     return value;
@@ -43,12 +57,21 @@ export function nodeClassName(node: SchemaNode, parentKind?: SchemaNode["kind"])
   const classes: string[] = [];
 
   if (node.kind === "row") {
-    classes.push(p.stackOnMobile ? "flex flex-col sm:flex-row" : "flex flex-row");
-    if (p.wrap || p.stackOnMobile) classes.push("flex-wrap");
+    const rows = count(p.rows, 1);
+    if (rows > 1) {
+      classes.push("grid", ROWS[rows] ?? "grid-rows-2", p.stackOnMobile ? "grid-flow-row sm:grid-flow-col" : "grid-flow-col");
+    } else {
+      classes.push(p.stackOnMobile ? "flex flex-col sm:flex-row" : "flex flex-row");
+      if (p.wrap || p.stackOnMobile) classes.push("flex-wrap");
+    }
   }
-  if (node.kind === "column") classes.push("flex flex-col");
+  if (node.kind === "column") {
+    const cols = count(p.columns, 1);
+    if (cols > 1) classes.push("grid", COLS[cols] ?? "grid-cols-2");
+    else classes.push("flex flex-col");
+  }
   if (node.kind === "grid" || node.kind === "asset-grid") {
-    const cols = Math.min(6, Math.max(1, p.columns ?? (node.kind === "asset-grid" ? 4 : 2)));
+    const cols = count(p.columns, node.kind === "asset-grid" ? 4 : 2);
     classes.push("grid", COLS[cols] ?? "grid-cols-2");
   }
   if (node.kind === "row" || node.kind === "column" || node.kind === "grid" || node.kind === "asset-grid" || node.kind === "card") {

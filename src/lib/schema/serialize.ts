@@ -261,6 +261,8 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
   }
 
   if (!jsx) jsx = emitRegistered(node, pad) ?? `${pad}<div />`;
+  const notation = node.props.databaseNotation?.replace(/\*\//g, "* /").replace(/\s+/g, " ").trim();
+  if (notation) jsx = `${pad}{/* Database notation: ${notation} */}\n${jsx}`;
   if (!hidden || node.props.role === "meta") return jsx;
   return `${pad}{${hidden} ? (\n${jsx}\n${pad}) : null}`;
 }

@@ -411,6 +411,10 @@ export function normalizeNode(value: unknown): SchemaNode | null {
   if (propsIn.stackOnMobile === true) props.stackOnMobile = true;
   if (propsIn.width === "full" || propsIn.width === "auto") props.width = propsIn.width;
   if (typeof propsIn.columns === "number") props.columns = Math.max(1, Math.min(6, Math.round(propsIn.columns)));
+  if (typeof propsIn.rows === "number") props.rows = Math.max(1, Math.min(6, Math.round(propsIn.rows)));
+  if (typeof propsIn.databaseNotation === "string" && propsIn.databaseNotation.trim()) {
+    props.databaseNotation = propsIn.databaseNotation.trim().slice(0, 240);
+  }
   if (propsIn.checked === true) props.checked = true;
   if (typeof propsIn.value === "number" && Number.isFinite(propsIn.value)) {
     props.value = Math.max(0, Math.min(100, Math.round(propsIn.value)));
