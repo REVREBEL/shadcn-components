@@ -1,42 +1,5 @@
-import { s as __toESM, t as __commonJSMin } from "../../_runtime.mjs";
-import { l as require_react_dom, u as require_react } from "../@floating-ui/react-dom+[...].mjs";
-// node_modules/react/cjs/react-jsx-runtime.production.js
-/**
-* @license React
-* react-jsx-runtime.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var REACT_ELEMENT_TYPE = Symbol.for("react.transitional.element");
-	function jsxProd(type, config, maybeKey) {
-		var key = null;
-		void 0 !== maybeKey && (key = "" + maybeKey);
-		void 0 !== config.key && (key = "" + config.key);
-		if ("key" in config) {
-			maybeKey = {};
-			for (var propName in config) "key" !== propName && (maybeKey[propName] = config[propName]);
-		} else maybeKey = config;
-		config = maybeKey.ref;
-		return {
-			$$typeof: REACT_ELEMENT_TYPE,
-			type,
-			key,
-			ref: void 0 !== config ? config : null,
-			props: maybeKey
-		};
-	}
-	exports.Fragment = Symbol.for("react.fragment");
-	exports.jsx = jsxProd;
-	exports.jsxs = jsxProd;
-}));
-// node_modules/react/jsx-runtime.js
-var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
-	module.exports = require_react_jsx_runtime_production();
-}));
+import { s as __toESM } from "../../_runtime.mjs";
+import { G as require_react, H as require_react_dom, W as require_jsx_runtime } from "../@base-ui/react+[...].mjs";
 // node_modules/@radix-ui/react-context/dist/index.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
@@ -498,4 +461,4 @@ function useImageCount() {
 __name(useImageCount, "useImageCount");
 function useUpdateImageCount(setImageCount) {}
 __name(useUpdateImageCount, "useUpdateImageCount");
-export { dispatchDiscreteCustomEvent as a, createSlottable as c, useLayoutEffect2 as d, createContextScope as f, Primitive as i, useComposedRefs as l, AvatarFallback as n, Slot as o, require_jsx_runtime as p, AvatarImage as r, createSlot as s, Avatar as t, useCallbackRef as u };
+export { dispatchDiscreteCustomEvent as a, createSlottable as c, useLayoutEffect2 as d, createContextScope as f, Primitive as i, useComposedRefs as l, AvatarFallback as n, Slot as o, AvatarImage as r, createSlot as s, Avatar as t, useCallbackRef as u };

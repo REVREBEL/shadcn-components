@@ -1,7 +1,7 @@
 import { s as __toESM } from "../../_runtime.mjs";
-import { u as require_react } from "../@floating-ui/react-dom+[...].mjs";
-import { c as createSlottable, d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, p as require_jsx_runtime, u as useCallbackRef } from "./react-avatar+[...].mjs";
-import { _ as composeEventHandlers, d as Presence } from "./react-dialog+[...].mjs";
+import { G as require_react, W as require_jsx_runtime } from "../@base-ui/react+[...].mjs";
+import { c as createSlottable, d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, u as useCallbackRef } from "./react-avatar+[...].mjs";
+import { d as Presence, v as composeEventHandlers } from "./react-dialog+[...].mjs";
 import { t as useDirection } from "../radix-ui__react-direction.mjs";
 // node_modules/@radix-ui/utils/dist/math.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

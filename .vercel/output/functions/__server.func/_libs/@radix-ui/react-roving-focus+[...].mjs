@@ -1,8 +1,8 @@
 import { s as __toESM } from "../../_runtime.mjs";
-import { u as require_react } from "../@floating-ui/react-dom+[...].mjs";
-import { _ as composeEventHandlers, g as useId, h as useControllableState } from "./react-dialog+[...].mjs";
+import { G as require_react, W as require_jsx_runtime } from "../@base-ui/react+[...].mjs";
+import { _ as useId, g as useControllableState, v as composeEventHandlers } from "./react-dialog+[...].mjs";
 import { t as createCollection } from "../radix-ui__react-collection.mjs";
-import { d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, p as require_jsx_runtime, u as useCallbackRef } from "./react-avatar+[...].mjs";
+import { d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, u as useCallbackRef } from "./react-avatar+[...].mjs";
 import { t as useDirection } from "../radix-ui__react-direction.mjs";
 // node_modules/@radix-ui/react-use-is-hydrated/dist/index.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);

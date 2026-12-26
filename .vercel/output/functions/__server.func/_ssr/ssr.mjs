@@ -4,8 +4,7 @@ import { At as resolveManifestAssetLink, Bt as rootRouteId, Ft as isDangerousPro
 import { AsyncLocalStorage } from "node:async_hooks";
 import { t as fromJSON } from "../_libs/seroval.mjs";
 import { n as createServerHistory } from "../_libs/tanstack__history.mjs";
-import { u as require_react } from "../_libs/@floating-ui/react-dom+[...].mjs";
-import { p as require_jsx_runtime } from "../_libs/@radix-ui/react-avatar+[...].mjs";
+import { G as require_react, W as require_jsx_runtime } from "../_libs/@base-ui/react+[...].mjs";
 require_react();
 var import_jsx_runtime = require_jsx_runtime();
 function StartServer(props) {
@@ -485,7 +484,7 @@ function getSerializedResponseState() {
 * the dev styles URL for route-scoped CSS collection.
 */
 async function getStartManifest(matchedRoutes) {
-	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-Dd0mb-cR.mjs");
+	const { tsrStartManifest } = await import("../_tanstack-start-manifest_v-BRYUkdQV.mjs");
 	const startManifest = tsrStartManifest();
 	let routes = startManifest.routes;
 	routes[rootRouteId];
@@ -506,7 +505,7 @@ async function getStartManifest(matchedRoutes) {
 }
 var manifest = { "8861fccedb2bdfa90970cf9b5f07434331fe608532c3900cf2a79d9cdba096e5": {
 	functionName: "refineSchema_createServerFn_handler",
-	importer: () => import("./refine-bDk1onT-.mjs")
+	importer: () => import("./refine-B6RneipU.mjs")
 } };
 async function getServerFnById(id, access) {
 	const serverFnInfo = manifest[id];
@@ -1992,7 +1991,7 @@ var getBaseManifest = getProdBaseManifest;
 var createEarlyHintsForRequest = createEarlyHintsCollector;
 async function loadEntries() {
 	const [routerEntry, startEntry, pluginAdapters] = await Promise.all([
-		import("./router-Dysy47UR.mjs"),
+		import("./router-lukCeu7p.mjs"),
 		import("./start-COmmreO7.mjs"),
 		import("./empty-plugin-adapters-CeyhLWeJ.mjs")
 	]);

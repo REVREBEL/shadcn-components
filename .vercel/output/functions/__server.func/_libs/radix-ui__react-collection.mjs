@@ -1,6 +1,6 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { u as require_react } from "./@floating-ui/react-dom+[...].mjs";
-import { d as useLayoutEffect2, f as createContextScope, l as useComposedRefs, p as require_jsx_runtime, s as createSlot } from "./@radix-ui/react-avatar+[...].mjs";
+import { G as require_react, W as require_jsx_runtime } from "./@base-ui/react+[...].mjs";
+import { d as useLayoutEffect2, f as createContextScope, l as useComposedRefs, s as createSlot } from "./@radix-ui/react-avatar+[...].mjs";
 // node_modules/@radix-ui/react-collection/dist/index.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();

@@ -1,8 +1,8 @@
 import { s as __toESM } from "../../_runtime.mjs";
-import { l as require_react_dom, u as require_react } from "../@floating-ui/react-dom+[...].mjs";
-import { _ as composeEventHandlers, c as hideOthers, d as Presence, f as Portal, g as useId, h as useControllableState, l as ReactRemoveScroll, m as DismissableLayer, p as FocusScope, u as useFocusGuards } from "./react-dialog+[...].mjs";
+import { G as require_react, H as require_react_dom, W as require_jsx_runtime } from "../@base-ui/react+[...].mjs";
+import { _ as useId, c as hideOthers, d as Presence, f as Portal, g as useControllableState, h as DismissableLayer, l as ReactRemoveScroll, p as FocusScope, u as useFocusGuards, v as composeEventHandlers } from "./react-dialog+[...].mjs";
 import { t as createCollection } from "../radix-ui__react-collection.mjs";
-import { d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, p as require_jsx_runtime, s as createSlot, u as useCallbackRef } from "./react-avatar+[...].mjs";
+import { d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, s as createSlot, u as useCallbackRef } from "./react-avatar+[...].mjs";
 import { t as useDirection } from "../radix-ui__react-direction.mjs";
 import { i as createPopperScope, n as PopperAnchor, r as PopperContent, t as Popper } from "./react-popper+[...].mjs";
 import { a as clamp } from "./react-scroll-area+[...].mjs";
@@ -10,6 +10,11 @@ import { a as clamp } from "./react-scroll-area+[...].mjs";
 var import_react_dom = /* @__PURE__ */ __toESM(require_react_dom(), 1);
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();
+var __defProp$1 = Object.defineProperty;
+var __name$1 = (target, value) => __defProp$1(target, "name", {
+	value,
+	configurable: true
+});
 var VISUALLY_HIDDEN_STYLES = Object.freeze({
 	position: "absolute",
 	border: 0,
@@ -22,6 +27,16 @@ var VISUALLY_HIDDEN_STYLES = Object.freeze({
 	whiteSpace: "nowrap",
 	wordWrap: "normal"
 });
+var VisuallyHidden = /* @__PURE__ */ import_react.forwardRef(/* @__PURE__ */ __name$1(function VisuallyHidden2(props, forwardedRef) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Primitive.span, {
+		...props,
+		ref: forwardedRef,
+		style: {
+			...VISUALLY_HIDDEN_STYLES,
+			...props.style
+		}
+	});
+}, "VisuallyHidden"));
 // node_modules/@radix-ui/react-select/dist/index.mjs
 var __defProp = Object.defineProperty;
 var __name = (target, value) => __defProp(target, "name", {
@@ -931,4 +946,4 @@ function wrapArray(array, startIndex) {
 	return array.map((_, index) => array[(startIndex + index) % array.length]);
 }
 __name(wrapArray, "wrapArray");
-export { SelectItemIndicator as a, SelectTrigger as c, SelectItem as i, SelectValue as l, SelectContent as n, SelectItemText as o, SelectIcon as r, SelectPortal as s, Select as t, SelectViewport as u };
+export { SelectItemIndicator as a, SelectTrigger as c, VisuallyHidden as d, SelectItem as i, SelectValue as l, SelectContent as n, SelectItemText as o, SelectIcon as r, SelectPortal as s, Select as t, SelectViewport as u };

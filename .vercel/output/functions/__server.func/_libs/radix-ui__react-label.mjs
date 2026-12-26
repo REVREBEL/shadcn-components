@@ -1,6 +1,6 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { u as require_react } from "./@floating-ui/react-dom+[...].mjs";
-import { i as Primitive, p as require_jsx_runtime } from "./@radix-ui/react-avatar+[...].mjs";
+import { G as require_react, W as require_jsx_runtime } from "./@base-ui/react+[...].mjs";
+import { i as Primitive } from "./@radix-ui/react-avatar+[...].mjs";
 // node_modules/@radix-ui/react-label/dist/index.mjs
 var import_react = /* @__PURE__ */ __toESM(require_react(), 1);
 var import_jsx_runtime = require_jsx_runtime();

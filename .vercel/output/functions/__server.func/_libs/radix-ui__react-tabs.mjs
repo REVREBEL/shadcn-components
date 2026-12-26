@@ -1,7 +1,7 @@
 import { s as __toESM } from "../_runtime.mjs";
-import { u as require_react } from "./@floating-ui/react-dom+[...].mjs";
-import { _ as composeEventHandlers, d as Presence, g as useId, h as useControllableState } from "./@radix-ui/react-dialog+[...].mjs";
-import { f as createContextScope, i as Primitive, p as require_jsx_runtime } from "./@radix-ui/react-avatar+[...].mjs";
+import { G as require_react, W as require_jsx_runtime } from "./@base-ui/react+[...].mjs";
+import { _ as useId, d as Presence, g as useControllableState, v as composeEventHandlers } from "./@radix-ui/react-dialog+[...].mjs";
+import { f as createContextScope, i as Primitive } from "./@radix-ui/react-avatar+[...].mjs";
 import { n as RovingFocusGroupItem, r as createRovingFocusGroupScope, t as RovingFocusGroup } from "./@radix-ui/react-roving-focus+[...].mjs";
 import { t as useDirection } from "./radix-ui__react-direction.mjs";
 // node_modules/@radix-ui/react-tabs/dist/index.mjs

@@ -1,6 +1,6 @@
 import { s as __toESM } from "../../_runtime.mjs";
-import { l as require_react_dom, u as require_react } from "../@floating-ui/react-dom+[...].mjs";
-import { a as dispatchDiscreteCustomEvent, d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, p as require_jsx_runtime, s as createSlot, u as useCallbackRef$1 } from "./react-avatar+[...].mjs";
+import { G as require_react, H as require_react_dom, W as require_jsx_runtime } from "../@base-ui/react+[...].mjs";
+import { a as dispatchDiscreteCustomEvent, d as useLayoutEffect2, f as createContextScope, i as Primitive, l as useComposedRefs, s as createSlot, u as useCallbackRef$1 } from "./react-avatar+[...].mjs";
 import { __assign, __rest, __spreadArray } from "tslib";
 // node_modules/@radix-ui/utils/dist/can-use-dom.mjs
 var import_react$1 = /* @__PURE__ */ __toESM(require_react(), 1), import_react = /* @__PURE__ */ __toESM(require_react());
@@ -2061,4 +2061,4 @@ function toValidId(value) {
 	return value;
 }
 __name(toValidId, "toValidId");
-export { composeEventHandlers as _, DialogOverlay as a, hideOthers as c, Presence as d, Portal as f, useId as g, useControllableState as h, DialogDescription as i, ReactRemoveScroll as l, DismissableLayer as m, DialogClose as n, DialogPortal as o, FocusScope as p, DialogContent as r, DialogTitle as s, Dialog as t, useFocusGuards as u };
+export { useId as _, DialogOverlay as a, hideOthers as c, Presence as d, Portal as f, useControllableState as g, DismissableLayer as h, DialogDescription as i, ReactRemoveScroll as l, useFocusScopeBranch as m, DialogClose as n, DialogPortal as o, FocusScope as p, DialogContent as r, DialogTitle as s, Dialog as t, useFocusGuards as u, composeEventHandlers as v };

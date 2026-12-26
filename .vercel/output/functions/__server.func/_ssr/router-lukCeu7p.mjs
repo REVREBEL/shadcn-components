@@ -1,10 +1,10 @@
 import { s as __toESM } from "../_runtime.mjs";
 import { a as createRouter, c as createFileRoute, l as createRootRoute, n as Scripts, o as Outlet, r as HeadContent, s as lazyRouteComponent, u as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
-import { s as TriangleAlert } from "../_libs/lucide-react.mjs";
-import { p as require_jsx_runtime } from "../_libs/@radix-ui/react-avatar+[...].mjs";
-import { u as require_react } from "../_libs/@floating-ui/react-dom+[...].mjs";
+import { t as require_tabler_icons_react } from "../_libs/tabler__icons-react.mjs";
+import { G as require_react, W as require_jsx_runtime } from "../_libs/@base-ui/react+[...].mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-// node_modules/.nitro/vite/services/ssr/assets/router-Dysy47UR.js
+// node_modules/.nitro/vite/services/ssr/assets/router-lukCeu7p.js
+var import_tabler_icons_react = require_tabler_icons_react();
 var import_jsx_runtime = require_jsx_runtime();
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
@@ -20,9 +20,9 @@ function AppErrorComponent({ error }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: "text-red-500",
 				"aria-hidden": "true",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(TriangleAlert, {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_tabler_icons_react.IconAlertTriangle, {
 					className: "size-10",
-					strokeWidth: 2
+					stroke: 2
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
@@ -332,7 +332,7 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-CuR2b1oj.css";
+var theme_default = "/assets/theme-hV0s55a5.css";
 var APP_NAME = "Stencil";
 var Route$1 = createRootRoute({
 	head: () => ({
@@ -349,7 +349,7 @@ var Route$1 = createRootRoute({
 			},
 			{
 				name: "theme-color",
-				content: "#9A3412"
+				content: "#ebebeb"
 			}
 		],
 		links: [
@@ -360,11 +360,11 @@ var Route$1 = createRootRoute({
 			},
 			{
 				rel: "stylesheet",
-				href: styles_default
+				href: theme_default
 			},
 			{
 				rel: "stylesheet",
-				href: "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+				href: "https://fonts.googleapis.com/css2?family=Anybody:ital,wght@0,100..900;1,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap"
 			},
 			{
 				rel: "manifest",
@@ -387,7 +387,7 @@ var Route$1 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter = () => import("./routes-BgQvh8L2.mjs");
+var $$splitComponentImporter = () => import("./routes-Dji0SP1S.mjs");
 var rootRouteChildren = { IndexRoute: createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter, "component") }).update({
 	id: "/",
 	path: "/",
