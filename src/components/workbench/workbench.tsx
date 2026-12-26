@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { IconCopy, IconDownload, IconFrame, IconPackage } from "@tabler/icons-react";
+import { IconCopy, IconDownload, IconFrame, IconPackage, IconTrash } from "@tabler/icons-react";
 import { toast, Toaster } from "sonner";
 import { Canvas, useComponentSource } from "@/components/workbench/canvas";
 import { Inspector } from "@/components/workbench/inspector";
@@ -30,6 +30,8 @@ export function Workbench() {
   const code = useComponentSource();
   const deps = dependencyCommand(schema);
   const [depsOpen, setDepsOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const deleteComponent = useWorkbench((state) => state.deleteComponent);
 
   useEffect(() => {
     useWorkbench.getState().hydrate();
@@ -70,6 +72,10 @@ export function Workbench() {
             <Button size="lg" variant="default" onClick={copyCode} aria-label="Copy tsx">
               <IconCopy />
               <span className="hidden sm:inline">Copy .tsx</span>
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => setDeleteOpen(true)} aria-label="Delete component">
+              <IconTrash />
+              <span className="hidden sm:inline">Delete</span>
             </Button>
             <Button size="lg" variant="outline" onClick={downloadCode} aria-label="Download tsx">
               <IconDownload />
@@ -139,6 +145,31 @@ export function Workbench() {
           >
             Copy install command
           </Button>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Delete {schema.componentName}?</DialogTitle>
+            <DialogDescription>
+              This removes the whole component template from the workbench. Placed pieces inside it are removed with it.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={() => setDeleteOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                deleteComponent();
+                setDeleteOpen(false);
+                toast.success(`Deleted ${schema.componentName}`);
+              }}
+            >
+              Delete template
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
       <Toaster position="bottom-right" />

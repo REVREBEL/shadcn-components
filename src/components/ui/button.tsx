@@ -1,6 +1,6 @@
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
-import type { ButtonHTMLAttributes } from "react";
+import { cloneElement, isValidElement, type ButtonHTMLAttributes, type ReactElement } from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -20,6 +20,8 @@ const buttonVariants = cva(
         sm: "h-8 rounded-md px-3 text-xs",
         lg: "h-11 rounded-md px-5",
         icon: "size-11",
+        "icon-sm": "size-8",
+        "icon-xs": "size-6",
       },
     },
     defaultVariants: {
@@ -33,11 +35,36 @@ export interface ButtonProps
   extends ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
+  nativeButton?: boolean;
+  render?: ReactElement;
 }
 
-function Button({ className, variant, size, asChild = false, type = "button", ...props }: ButtonProps) {
+export type Button = ButtonProps;
+
+function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  nativeButton = true,
+  render,
+  type = "button",
+  children,
+  ...props
+}: ButtonProps) {
+  const classes = cn(buttonVariants({ variant, size }), className);
+  if (render && isValidElement(render)) {
+    return cloneElement(render, {
+      className: cn(classes, (render.props as { className?: string }).className),
+      ...props,
+    } as never);
+  }
   const Comp = asChild ? Slot : "button";
-  return <Comp className={cn(buttonVariants({ variant, size }), className)} type={asChild ? undefined : type} {...props} />;
+  return (
+    <Comp className={classes} type={asChild || !nativeButton ? undefined : type} {...props}>
+      {children}
+    </Comp>
+  );
 }
 
 export { Button, buttonVariants };

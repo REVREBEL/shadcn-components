@@ -191,6 +191,46 @@ const PRIMITIVE_ORDER = [
   "dropdown-menu",
   "popover",
   "tooltip",
+  "accordion",
+  "alert",
+  "alert-dialog",
+  "aspect-ratio",
+  "attachment",
+  "bubble",
+  "button-group",
+  "carousel",
+  "chart",
+  "checkbox",
+  "code-block",
+  "collapsible",
+  "command",
+  "context-menu",
+  "direction",
+  "drawer",
+  "empty",
+  "field",
+  "hover-card",
+  "input-otp",
+  "item",
+  "kbd",
+  "marker",
+  "menubar",
+  "message",
+  "message-scroller",
+  "native-select",
+  "navigation-menu",
+  "pagination",
+  "questionnaire",
+  "radio-group",
+  "resizable",
+  "sheet",
+  "sidebar",
+  "skeleton",
+  "slider",
+  "spinner",
+  "table",
+  "toast",
+  "trace",
 ];
 
 export function analyze(root: SchemaNode): TreeFlags {
@@ -214,7 +254,13 @@ export function analyze(root: SchemaNode): TreeFlags {
     if (node.props.action === "openAssetDialog") dialog = true;
     if (node.props.action === "clearValue") clear = true;
     if (node.props.action === "customCallback") callback = true;
-    if (node.kind === "dialog") dialog = true;
+    if (node.kind === "dialog") {
+      const picker = (node: SchemaNode): boolean => {
+        if (node.kind === "asset-grid" || node.props.role === "search") return true;
+        return node.children?.some(picker) ?? false;
+      };
+      if (picker(node)) dialog = true;
+    }
     if (node.kind === "asset-grid") assets = true;
     if (node.props.role === "search") search = true;
     if (node.props.role === "preview") preview = true;

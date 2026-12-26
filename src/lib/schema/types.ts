@@ -45,7 +45,47 @@ export type NodeKind =
   | "tabs"
   | "dropdown-menu"
   | "popover"
-  | "tooltip";
+  | "tooltip"
+  | "accordion"
+  | "alert"
+  | "alert-dialog"
+  | "aspect-ratio"
+  | "attachment"
+  | "bubble"
+  | "button-group"
+  | "carousel"
+  | "chart"
+  | "checkbox"
+  | "code-block"
+  | "collapsible"
+  | "command"
+  | "context-menu"
+  | "direction"
+  | "drawer"
+  | "empty"
+  | "field"
+  | "hover-card"
+  | "input-otp"
+  | "item"
+  | "kbd"
+  | "marker"
+  | "menubar"
+  | "message"
+  | "message-scroller"
+  | "native-select"
+  | "navigation-menu"
+  | "pagination"
+  | "questionnaire"
+  | "radio-group"
+  | "resizable"
+  | "sheet"
+  | "sidebar"
+  | "skeleton"
+  | "slider"
+  | "spinner"
+  | "table"
+  | "toast"
+  | "trace";
 
 export type Scale = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 8;
 
@@ -143,6 +183,46 @@ export const NODE_KINDS: NodeKind[] = [
   "dropdown-menu",
   "popover",
   "tooltip",
+  "accordion",
+  "alert",
+  "alert-dialog",
+  "aspect-ratio",
+  "attachment",
+  "bubble",
+  "button-group",
+  "carousel",
+  "chart",
+  "checkbox",
+  "code-block",
+  "collapsible",
+  "command",
+  "context-menu",
+  "direction",
+  "drawer",
+  "empty",
+  "field",
+  "hover-card",
+  "input-otp",
+  "item",
+  "kbd",
+  "marker",
+  "menubar",
+  "message",
+  "message-scroller",
+  "native-select",
+  "navigation-menu",
+  "pagination",
+  "questionnaire",
+  "radio-group",
+  "resizable",
+  "sheet",
+  "sidebar",
+  "skeleton",
+  "slider",
+  "spinner",
+  "table",
+  "toast",
+  "trace",
 ];
 
 export const CONTAINER_KINDS = new Set<NodeKind>([
@@ -156,6 +236,60 @@ export const CONTAINER_KINDS = new Set<NodeKind>([
   "dropdown-menu",
   "popover",
   "tooltip",
+  "accordion",
+  "aspect-ratio",
+  "carousel",
+  "collapsible",
+  "direction",
+  "empty",
+  "field",
+  "message-scroller",
+  "resizable",
+  "sidebar",
+  "table",
+]);
+
+export const REGISTERED_KINDS = new Set<NodeKind>([
+  "accordion",
+  "alert",
+  "alert-dialog",
+  "aspect-ratio",
+  "attachment",
+  "bubble",
+  "button-group",
+  "carousel",
+  "chart",
+  "checkbox",
+  "code-block",
+  "collapsible",
+  "command",
+  "context-menu",
+  "direction",
+  "drawer",
+  "empty",
+  "field",
+  "hover-card",
+  "input-otp",
+  "item",
+  "kbd",
+  "marker",
+  "menubar",
+  "message",
+  "message-scroller",
+  "native-select",
+  "navigation-menu",
+  "pagination",
+  "questionnaire",
+  "radio-group",
+  "resizable",
+  "sheet",
+  "sidebar",
+  "skeleton",
+  "slider",
+  "spinner",
+  "table",
+  "toast",
+  "trace",
 ]);
 
 export function optionList(text: string | undefined, fallback: string[]) {

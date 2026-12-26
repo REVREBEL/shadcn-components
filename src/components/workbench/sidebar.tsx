@@ -10,11 +10,12 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { IconByName } from "@/lib/icons";
-import { PALETTE } from "@/lib/schema/palette";
+import { PALETTE, PALETTE_GROUPS } from "@/lib/schema/palette";
 import { isStarter, useWorkbench } from "@/lib/schema/store";
 import { nodeLabel } from "@/lib/schema/tree";
 import { isContainer, type SchemaNode } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
 
 function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
   const selectedId = useWorkbench((state) => state.selectedNodeId);
@@ -106,6 +107,9 @@ export function Sidebar() {
   const resetStarter = useWorkbench((state) => state.resetStarter);
   const insertPalette = useWorkbench((state) => state.insertPalette);
   const root = useWorkbench((state) => state.active().rootNode);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(PALETTE_GROUPS.map((group) => [group, true])),
+  );
 
   return (
     <ScrollArea className="h-full">
@@ -141,29 +145,42 @@ export function Sidebar() {
 
         <section className="flex flex-col gap-3">
           <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Palette</h2>
-          {(["Layout", "Primitives", "Forms", "Overlays"] as const).map((group) => (
-            <div key={group} className="flex flex-col gap-1">
-              <p className="text-xs text-muted-foreground">{group}</p>
-              {PALETTE.filter((item) => item.group === group).map((item) => (
+          {PALETTE_GROUPS.map((group) => {
+            const open = openGroups[group] !== false;
+            return (
+              <div key={group} className="flex flex-col gap-1">
                 <button
-                  key={item.key}
                   type="button"
-                  draggable
-                  onDragStart={(event) => event.dataTransfer.setData("text/plain", item.key)}
-                  onClick={() => insertPalette(item.key)}
-                  className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-card"
+                  aria-expanded={open}
+                  onClick={() => setOpenGroups((current) => ({ ...current, [group]: !open }))}
+                  className="flex min-h-11 items-center justify-between rounded-lg px-2 text-left hover:bg-card"
                 >
-                  <span className="grid size-8 place-items-center rounded-md bg-card text-primary shadow-lift">
-                    <IconByName name={item.icon} className="size-4" />
-                  </span>
-                  <span>
-                    <span className="block text-sm font-medium">{item.label}</span>
-                    <span className="block text-xs text-muted-foreground">{item.hint}</span>
-                  </span>
+                  <span className="text-xs text-muted-foreground">{group}</span>
+                  <IconChevronDown className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} />
                 </button>
-              ))}
-            </div>
-          ))}
+                {open
+                  ? PALETTE.filter((item) => item.group === group).map((item) => (
+                      <button
+                        key={item.key}
+                        type="button"
+                        draggable
+                        onDragStart={(event) => event.dataTransfer.setData("text/plain", item.key)}
+                        onClick={() => insertPalette(item.key)}
+                        className="flex min-h-11 items-center gap-3 rounded-lg px-2 text-left hover:bg-card"
+                      >
+                        <span className="grid size-8 place-items-center rounded-md bg-card text-primary shadow-lift">
+                          <IconByName name={item.icon} className="size-4" />
+                        </span>
+                        <span>
+                          <span className="block text-sm font-medium">{item.label}</span>
+                          <span className="block text-xs text-muted-foreground">{item.hint}</span>
+                        </span>
+                      </button>
+                    ))
+                  : null}
+              </div>
+            );
+          })}
         </section>
 
         <section className="flex min-w-0 flex-col gap-2">

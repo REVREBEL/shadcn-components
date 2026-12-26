@@ -2,6 +2,7 @@ import { tablerExportName } from "../icons";
 import { nodeClassName } from "./classes";
 import { SAMPLE_ASSETS } from "./sample-assets";
 import { analyze, resolveSchema } from "./tree";
+import { emitRegistered, isAssetDialog, registeredImportLines } from "./registered-serialize";
 import { optionList, type ComponentSchema, type PropField, type SchemaNode } from "./types";
 
 const SHADCN: Record<string, string> = {
@@ -28,6 +29,46 @@ const SHADCN: Record<string, string> = {
   "dropdown-menu": "dropdown-menu",
   popover: "popover",
   tooltip: "tooltip",
+  accordion: "accordion",
+  alert: "alert",
+  "alert-dialog": "alert-dialog",
+  "aspect-ratio": "aspect-ratio",
+  attachment: "attachment",
+  bubble: "bubble",
+  "button-group": "button-group",
+  carousel: "carousel",
+  chart: "chart",
+  checkbox: "checkbox",
+  "code-block": "code-block",
+  collapsible: "collapsible",
+  command: "command",
+  "context-menu": "context-menu",
+  direction: "direction",
+  drawer: "drawer",
+  empty: "empty",
+  field: "field",
+  "hover-card": "hover-card",
+  "input-otp": "input-otp",
+  item: "item",
+  kbd: "kbd",
+  marker: "marker",
+  menubar: "menubar",
+  message: "message",
+  "message-scroller": "message-scroller",
+  "native-select": "native-select",
+  "navigation-menu": "navigation-menu",
+  pagination: "pagination",
+  questionnaire: "questionnaire",
+  "radio-group": "radio-group",
+  resizable: "resizable",
+  sheet: "sheet",
+  sidebar: "sidebar",
+  skeleton: "skeleton",
+  slider: "slider",
+  spinner: "spinner",
+  table: "table",
+  toast: "toast",
+  trace: "trace",
 };
 
 function jsString(value: string) {
@@ -145,10 +186,12 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
   } else if (node.kind === "scroll-area") {
     jsx = `${pad}<ScrollArea${classAttr(node, false)}>\n${inner}\n${pad}</ScrollArea>`;
   } else if (node.kind === "dialog") {
-    jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${inner ? inner.split("\n").map((line) => (line ? `${pad}  ${line.trimStart()}` : line)).join("\n") : ""}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
-    // The indent rewrite above is fragile. Emit children at level+2 properly instead.
     const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false)).join("\n");
-    jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
+    if (isAssetDialog(node)) {
+      jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
+    } else {
+      jsx = `${pad}<Dialog>\n${pad}  <DialogTrigger asChild>\n${pad}    <Button variant="outline">${jsxText(node.props.label || "Open dialog")}</Button>\n${pad}  </DialogTrigger>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Dialog")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
+    }
   } else if (node.kind === "label") {
     jsx = `${pad}<Label>${jsxText(node.props.text ?? "Label")}</Label>`;
   } else if (node.kind === "textarea") {
@@ -217,7 +260,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean): string {
     jsx = `${pad}<div${classAttr(node, false)}>\n${pad}  {filtered.length === 0 ? (\n${pad}    <p className="col-span-full py-6 text-center text-sm text-muted-foreground">No icons match.</p>\n${pad}  ) : (\n${pad}    filtered.map((asset) => (\n${pad}      <button\n${pad}        key={asset.id}\n${pad}        type="button"\n${pad}        onClick={() => pickAsset(asset)}\n${pad}        className="flex min-h-11 flex-col items-center gap-2 rounded-lg border border-border bg-card p-3 text-center transition-colors hover:bg-muted"\n${pad}      >\n${pad}        <img src={asset.url} alt="" className="size-10 rounded-md object-cover outline outline-1 -outline-offset-1 outline-foreground/10" />\n${pad}        <span className="text-xs text-muted-foreground">{asset.name}</span>\n${pad}      </button>\n${pad}    ))\n${pad}  )}\n${pad}</div>`;
   }
 
-  if (!jsx) jsx = `${pad}<div />`;
+  if (!jsx) jsx = emitRegistered(node, pad) ?? `${pad}<div />`;
   if (!hidden || node.props.role === "meta") return jsx;
   return `${pad}{${hidden} ? (\n${jsx}\n${pad}) : null}`;
 }
@@ -269,8 +312,11 @@ export function serializeToTsx(input: ComponentSchema): string {
   if (flags.primitives.includes("card")) lines.push(`import { Card } from "@/components/ui/card";`);
   if (flags.primitives.includes("dialog")) {
     lines.push(
-      `import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";`,
+      `import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";`,
     );
+    if (!flags.primitives.includes("button")) {
+      lines.push(`import { Button } from "@/components/ui/button";`);
+    }
   }
   if (flags.primitives.includes("input")) lines.push(`import { Input } from "@/components/ui/input";`);
   if (flags.primitives.includes("scroll-area")) lines.push(`import { ScrollArea } from "@/components/ui/scroll-area";`);
@@ -316,6 +362,7 @@ export function serializeToTsx(input: ComponentSchema): string {
   if (flags.primitives.includes("tooltip")) {
     lines.push(`import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";`);
   }
+  lines.push(...registeredImportLines(flags.primitives));
   lines.push(`import { cn } from "@/lib/utils";`, "");
 
   if (flags.assets) {

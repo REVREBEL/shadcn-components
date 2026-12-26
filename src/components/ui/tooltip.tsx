@@ -1,10 +1,28 @@
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
-import type { ComponentPropsWithoutRef } from "react";
+import { isValidElement, type ComponentPropsWithoutRef, type ReactElement, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const TooltipProvider = TooltipPrimitive.Provider;
 const Tooltip = TooltipPrimitive.Root;
-const TooltipTrigger = TooltipPrimitive.Trigger;
+function TooltipTrigger({
+  render,
+  asChild,
+  children,
+  ...props
+}: ComponentPropsWithoutRef<typeof TooltipPrimitive.Trigger> & { render?: unknown }) {
+  if (isValidElement(render)) {
+    return (
+      <TooltipPrimitive.Trigger asChild {...props}>
+        {render as ReactElement}
+      </TooltipPrimitive.Trigger>
+    );
+  }
+  return (
+    <TooltipPrimitive.Trigger asChild={asChild} {...props}>
+      {children}
+    </TooltipPrimitive.Trigger>
+  );
+}
 
 function TooltipContent({ className, sideOffset = 6, ...props }: ComponentPropsWithoutRef<typeof TooltipPrimitive.Content>) {
   return (

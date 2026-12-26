@@ -12,7 +12,7 @@ import { ICON_NAMES, IconByName } from "@/lib/icons";
 import { useWorkbench } from "@/lib/schema/store";
 import { findNode } from "@/lib/schema/tree";
 import type { NodeProps, Scale } from "@/lib/schema/types";
-import { SCALES } from "@/lib/schema/types";
+import { REGISTERED_KINDS, SCALES } from "@/lib/schema/types";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -223,6 +223,19 @@ export function Inspector() {
               <Field label={node.kind === "tooltip" ? "Hint" : "Options"}>
                 <Input value={props.text ?? ""} onChange={(event) => patch({ text: event.target.value })} />
               </Field>
+            ) : null}
+            {REGISTERED_KINDS.has(node.kind) ? (
+              <>
+                <Field label="Label">
+                  <Input value={props.label ?? ""} onChange={(event) => patch({ label: event.target.value })} />
+                </Field>
+                <Field label="Title">
+                  <Input value={props.title ?? ""} onChange={(event) => patch({ title: event.target.value })} />
+                </Field>
+                <Field label="Text">
+                  <Input value={props.text ?? ""} onChange={(event) => patch({ text: event.target.value })} />
+                </Field>
+              </>
             ) : null}
             {node.kind === "switch" || node.kind === "toggle" ? (
               <div className="flex items-center justify-between gap-3">

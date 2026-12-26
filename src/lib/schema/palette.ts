@@ -1,9 +1,19 @@
 import type { NodeKind, NodeProps, SchemaNode } from "./types";
 import { uid } from "./tree";
 
+export const PALETTE_GROUPS = [
+  "Layout",
+  "Primitives",
+  "Forms",
+  "Overlays",
+  "Navigation",
+  "Data",
+  "Feedback",
+] as const;
+
 export interface PaletteItem {
   key: string;
-  group: "Layout" | "Primitives" | "Forms" | "Overlays";
+  group: (typeof PALETTE_GROUPS)[number];
   label: string;
   hint: string;
   icon: string;
@@ -40,6 +50,48 @@ export const PALETTE: PaletteItem[] = [
   { key: "dropdown-menu", group: "Overlays", label: "Dropdown Menu", hint: "Actions in a menu", icon: "PanelLeft" },
   { key: "popover", group: "Overlays", label: "Popover", hint: "Floating panel", icon: "Box" },
   { key: "tooltip", group: "Overlays", label: "Tooltip", hint: "Hint on hover", icon: "Eye" },
+  { key: "dialog", group: "Overlays", label: "Dialog", hint: "Modal with a trigger", icon: "Box" },
+  { key: "alert-dialog", group: "Overlays", label: "Alert Dialog", hint: "Confirm an action", icon: "Bell" },
+  { key: "sheet", group: "Overlays", label: "Sheet", hint: "Side panel", icon: "PanelLeft" },
+  { key: "drawer", group: "Overlays", label: "Drawer", hint: "Panel from the edge", icon: "Inbox" },
+  { key: "hover-card", group: "Overlays", label: "Hover Card", hint: "Preview on hover", icon: "Eye" },
+  { key: "context-menu", group: "Overlays", label: "Context Menu", hint: "Right-click actions", icon: "MousePointer2" },
+  { key: "command", group: "Overlays", label: "Command", hint: "Searchable command list", icon: "Search" },
+  { key: "toast", group: "Overlays", label: "Toast", hint: "Brief status message", icon: "Bell" },
+  { key: "accordion", group: "Layout", label: "Accordion", hint: "Stacked disclosures", icon: "ChevronDown" },
+  { key: "collapsible", group: "Layout", label: "Collapsible", hint: "Show and hide content", icon: "ChevronUp" },
+  { key: "scroll-area", group: "Layout", label: "Scroll Area", hint: "Overflow with a scrollbar", icon: "Layers" },
+  { key: "aspect-ratio", group: "Layout", label: "Aspect Ratio", hint: "Fixed width to height", icon: "Square" },
+  { key: "resizable", group: "Layout", label: "Resizable", hint: "Split panes", icon: "Columns3" },
+  { key: "carousel", group: "Layout", label: "Carousel", hint: "Swipe through slides", icon: "Images" },
+  { key: "sidebar", group: "Layout", label: "Sidebar", hint: "App navigation rail", icon: "PanelLeft" },
+  { key: "direction", group: "Layout", label: "Direction", hint: "Left-to-right or right-to-left", icon: "ArrowRight" },
+  { key: "alert", group: "Primitives", label: "Alert", hint: "Inline status message", icon: "Bell" },
+  { key: "attachment", group: "Primitives", label: "Attachment", hint: "File chip", icon: "FolderOpen" },
+  { key: "bubble", group: "Primitives", label: "Bubble", hint: "Chat bubble", icon: "Mail" },
+  { key: "button-group", group: "Primitives", label: "Button Group", hint: "Joined actions", icon: "Grid2x2" },
+  { key: "empty", group: "Primitives", label: "Empty", hint: "No-content state", icon: "Inbox" },
+  { key: "item", group: "Primitives", label: "Item", hint: "List row", icon: "Rows3" },
+  { key: "kbd", group: "Primitives", label: "Kbd", hint: "Keyboard shortcut", icon: "Type" },
+  { key: "marker", group: "Primitives", label: "Marker", hint: "Section marker", icon: "Minus" },
+  { key: "skeleton", group: "Primitives", label: "Skeleton", hint: "Loading placeholder", icon: "Square" },
+  { key: "spinner", group: "Primitives", label: "Spinner", hint: "Loading indicator", icon: "Aperture" },
+  { key: "code-block", group: "Primitives", label: "Code Block", hint: "Snippet with copy", icon: "FileImage" },
+  { key: "checkbox", group: "Forms", label: "Checkbox", hint: "Check one option", icon: "Check" },
+  { key: "radio-group", group: "Forms", label: "Radio Group", hint: "Choose one of several", icon: "Circle" },
+  { key: "slider", group: "Forms", label: "Slider", hint: "Pick a value", icon: "SlidersHorizontal" },
+  { key: "native-select", group: "Forms", label: "Native Select", hint: "Browser select", icon: "ChevronDown" },
+  { key: "input-otp", group: "Forms", label: "Input OTP", hint: "One-time code", icon: "Type" },
+  { key: "field", group: "Forms", label: "Field", hint: "Label, control, and hint", icon: "Type" },
+  { key: "questionnaire", group: "Forms", label: "Questionnaire", hint: "Question with choices", icon: "Check" },
+  { key: "menubar", group: "Navigation", label: "Menubar", hint: "Application menus", icon: "PanelLeft" },
+  { key: "navigation-menu", group: "Navigation", label: "Navigation Menu", hint: "Site navigation", icon: "Compass" },
+  { key: "pagination", group: "Navigation", label: "Pagination", hint: "Page through results", icon: "ArrowRight" },
+  { key: "table", group: "Data", label: "Table", hint: "Rows and columns", icon: "Grid2x2" },
+  { key: "chart", group: "Data", label: "Chart", hint: "Bar chart", icon: "SlidersHorizontal" },
+  { key: "message", group: "Feedback", label: "Message", hint: "Chat message", icon: "Mail" },
+  { key: "message-scroller", group: "Feedback", label: "Message Scroller", hint: "Scroll a thread", icon: "Mail" },
+  { key: "trace", group: "Feedback", label: "Trace", hint: "Step-by-step status", icon: "Layers" },
 ];
 
 export function createPaletteNodes(key: string): SchemaNode[] {
@@ -113,6 +165,101 @@ export function createPaletteNodes(key: string): SchemaNode[] {
       return [node("popover", { label: "Open panel", title: "Details" }, [node("text", { text: "Popover content" })])];
     case "tooltip":
       return [node("tooltip", { label: "Hover me", text: "More information" })];
+    case "dialog":
+      return [
+        node("dialog", { title: "Dialog", label: "Open dialog", text: "Dialog content" }, [
+          node("text", { text: "This dialog was added from the palette." }),
+        ]),
+      ];
+    case "scroll-area":
+      return [
+        node("scroll-area", { width: "full" }, [
+          node("text", { text: "Scroll to read more." }),
+          node("text", { text: "A second line inside the scroll area." }),
+          node("text", { text: "A third line keeps the list longer than the frame." }),
+          node("text", { text: "A fourth line stays reachable with the scrollbar." }),
+        ]),
+      ];
+    case "accordion":
+      return [node("accordion", { text: "What is Stencil?, How do I export?" })];
+    case "alert":
+      return [node("alert", { title: "Heads up", text: "You can keep editing this alert." })];
+    case "alert-dialog":
+      return [node("alert-dialog", { label: "Delete item", title: "Delete this item?", text: "This cannot be undone." })];
+    case "aspect-ratio":
+      return [node("aspect-ratio", { text: "16:9 preview", value: 16 })];
+    case "attachment":
+      return [node("attachment", { title: "brief.pdf", text: "240 KB" })];
+    case "bubble":
+      return [node("bubble", { text: "Can you review this?" })];
+    case "button-group":
+      return [node("button-group", { text: "Day, Week, Month" })];
+    case "carousel":
+      return [node("carousel", { text: "Slide one, Slide two, Slide three" })];
+    case "chart":
+      return [node("chart", { label: "Weekly installs" })];
+    case "checkbox":
+      return [node("checkbox", { label: "Email me updates", checked: true })];
+    case "code-block":
+      return [node("code-block", { title: "example.ts", text: "export const ready = true;" })];
+    case "collapsible":
+      return [node("collapsible", { label: "Details", text: "Hidden until opened." })];
+    case "command":
+      return [node("command", { placeholder: "Search commands", text: "New file, Open, Save" })];
+    case "context-menu":
+      return [node("context-menu", { label: "Right-click here", text: "Copy, Paste, Delete" })];
+    case "direction":
+      return [node("direction", { text: "This line follows the reading direction." })];
+    case "drawer":
+      return [node("drawer", { label: "Open drawer", title: "Drawer", text: "Drawer content" })];
+    case "empty":
+      return [node("empty", { title: "No results", text: "Try a different search." })];
+    case "field":
+      return [node("field", { label: "Email", placeholder: "you@example.com", text: "We'll only use this to reply." })];
+    case "hover-card":
+      return [node("hover-card", { label: "Hover for details", title: "Stencil", text: "A component workbench." })];
+    case "input-otp":
+      return [node("input-otp", { label: "Code" })];
+    case "item":
+      return [node("item", { title: "Design review", text: "Tomorrow at 10:00" })];
+    case "kbd":
+      return [node("kbd", { text: "⌘K" })];
+    case "marker":
+      return [node("marker", { text: "Today" })];
+    case "menubar":
+      return [node("menubar", { text: "File, Edit, View" })];
+    case "message":
+      return [node("message", { title: "Ada", text: "The preview is ready." })];
+    case "message-scroller":
+      return [node("message-scroller", { text: "First note, Second note, Third note, Fourth note" })];
+    case "native-select":
+      return [node("native-select", { text: "Design, Code, Ship" })];
+    case "navigation-menu":
+      return [node("navigation-menu", { text: "Docs, Components, Templates" })];
+    case "pagination":
+      return [node("pagination", { value: 2 })];
+    case "questionnaire":
+      return [node("questionnaire", { title: "How should this ship?", text: "Preview, Production" })];
+    case "radio-group":
+      return [node("radio-group", { text: "Small, Medium, Large" })];
+    case "resizable":
+      return [node("resizable", { text: "Left pane, Right pane" })];
+    case "sheet":
+      return [node("sheet", { label: "Open sheet", title: "Sheet", text: "Sheet content" })];
+    case "sidebar":
+      return [node("sidebar", { text: "Inbox, Drafts, Sent" })];
+    case "skeleton":
+      return [node("skeleton", {})];
+    case "slider":
+      return [node("slider", { label: "Volume", value: 40 })];
+    case "spinner":
+      return [node("spinner", { label: "Loading" })];
+    case "table":
+      return [node("table", { text: "Name, Status" })];
+    case "toast":
+      return [node("toast", { label: "Show toast", title: "Saved", text: "Your changes are ready." })];
+    case "trace":
+      return [node("trace", { text: "Parsed schema, Rendered preview, Copied code" })];
     case "dialog-picker":
       return [
         node("button", {

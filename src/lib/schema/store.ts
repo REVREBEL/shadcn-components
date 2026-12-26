@@ -56,6 +56,7 @@ interface WorkbenchState {
   removeProp: (index: number) => void;
   resetStarter: () => void;
   newComponent: () => void;
+  deleteComponent: () => void;
   replaceActive: (incoming: Partial<ComponentSchema>) => boolean;
   hydrate: () => void;
 }
@@ -184,6 +185,26 @@ export const useWorkbench = create<WorkbenchState>((set, get) => ({
       activeId: blank.id,
       selectedNodeId: blank.rootNode.id,
       pane: "canvas",
+    });
+  },
+  deleteComponent: () => {
+    const current = get().active();
+    const remaining = get().components.filter((item) => item.id !== current.id);
+    if (remaining.length === 0) {
+      const blank = createBlankComponent([]);
+      set({
+        components: [blank],
+        activeId: blank.id,
+        selectedNodeId: blank.rootNode.id,
+        pane: "canvas",
+      });
+      return;
+    }
+    const next = remaining[0];
+    set({
+      components: remaining,
+      activeId: next.id,
+      selectedNodeId: next.rootNode.id,
     });
   },
   replaceActive: (incoming) => {

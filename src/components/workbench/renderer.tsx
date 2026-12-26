@@ -20,7 +20,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/components/ui/combobox";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -46,6 +46,7 @@ import { filterAssets } from "@/lib/schema/sample-assets";
 import { optionList, type AssetItem, type NodeProps, type SchemaNode } from "@/lib/schema/types";
 import { IconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
+import { renderRegistered } from "./registered";
 
 export interface Runtime {
   active: string | null;
@@ -261,7 +262,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
       <ScrollArea
         data-node-id={node.id}
         onClick={(event) => select(event, node, runtime)}
-        className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary")}
+        className={cn("min-h-32", className, runtime.selectedId === node.id && "ring-2 ring-primary")}
       >
         {kids}
       </ScrollArea>
@@ -269,6 +270,27 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
   }
 
   if (node.kind === "dialog") {
+    const picker = node.children?.some(function walk(child): boolean {
+      if (child.kind === "asset-grid" || child.props.role === "search") return true;
+      return child.children?.some(walk) ?? false;
+    });
+    if (!picker) {
+      return (
+        <div data-node-id={node.id} onClick={(event) => select(event, node, runtime)} className="grid gap-2">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="outline">{node.props.label || "Open dialog"}</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>{node.props.title ?? "Dialog"}</DialogTitle>
+              </DialogHeader>
+              {kids}
+            </DialogContent>
+          </Dialog>
+        </div>
+      );
+    }
     return (
       <Dialog open={runtime.dialogOpen} onOpenChange={runtime.setDialogOpen}>
         <DialogContent data-testid="asset-dialog">
@@ -548,6 +570,15 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
       </TooltipProvider>
     );
   }
+
+  const registered = renderRegistered(
+    node,
+    kids,
+    runtime.selectedId === node.id,
+    runtime.wireframe,
+    (event) => select(event, node, runtime),
+  );
+  if (registered) return registered;
 
   return null;
 }
