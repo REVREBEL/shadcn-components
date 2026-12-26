@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +58,7 @@ export function Inspector() {
   const schema = useWorkbench((state) => state.active());
   const selectedId = useWorkbench((state) => state.selectedNodeId);
   const patchSelected = useWorkbench((state) => state.patchSelected);
+  const removeNode = useWorkbench((state) => state.removeNode);
   const setDescription = useWorkbench((state) => state.setDescription);
   const updateProp = useWorkbench((state) => state.updateProp);
   const addProp = useWorkbench((state) => state.addProp);
@@ -150,6 +152,17 @@ export function Inspector() {
             <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
               {node.kind} · {node.id}
             </h2>
+            {node.id === schema.rootNode.id ? null : (
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => removeNode(node.id)}
+                aria-label={`Delete ${node.kind}`}
+              >
+                <Trash2 />
+                Delete
+              </Button>
+            )}
             {(node.kind === "button" || node.kind === "badge" || node.kind === "text" || node.kind === "dialog") && (
               <Field label={node.kind === "dialog" ? "Title" : node.kind === "text" ? "Text" : "Label"}>
                 <Input

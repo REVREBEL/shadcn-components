@@ -110,6 +110,13 @@
   background-size: 16px 16px;
 }
 
+/* Radix sizes this child with display:table, which lets outline rows grow past the sidebar. */
+aside [data-radix-scroll-area-viewport] > div {
+  display: block !important;
+  width: 100%;
+  min-width: 0 !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .draft-surface,
   button,

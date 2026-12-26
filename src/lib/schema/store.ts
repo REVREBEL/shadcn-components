@@ -48,6 +48,7 @@ interface WorkbenchState {
   patchSelected: (props: Partial<NodeProps>) => void;
   moveSelected: (direction: "up" | "down" | "nest" | "unnest") => void;
   removeSelected: () => void;
+  removeNode: (id: string) => void;
   duplicateSelected: () => void;
   insertPalette: (key: string, parentId?: string) => void;
   updateProp: (index: number, field: PropField) => void;
@@ -109,8 +110,13 @@ export const useWorkbench = create<WorkbenchState>((set, get) => ({
   removeSelected: () => {
     const id = get().selectedNodeId;
     if (!id) return;
+    get().removeNode(id);
+  },
+  removeNode: (id) => {
+    if (!id) return;
     const schema = get().active();
     if (schema.rootNode.id === id) return;
+    if (!findNode(schema.rootNode, id)) return;
     const parent = parentOf(schema.rootNode, id);
     commit(
       get,

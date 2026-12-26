@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
-import { Monitor, Moon, Smartphone, Sun, Tablet } from "lucide-react";
+import { Monitor, Moon, Smartphone, Sun, Tablet, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { HighlightedCode } from "@/components/workbench/highlight";
 import { SchemaRenderer, type Runtime } from "@/components/workbench/renderer";
@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { SAMPLE_ASSETS } from "@/lib/schema/sample-assets";
 import { dependencyCommand, serializeToTsx } from "@/lib/schema/serialize";
 import { useWorkbench, type Viewport } from "@/lib/schema/store";
+import { findNode, nodeLabel } from "@/lib/schema/tree";
 import type { AssetItem } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +35,7 @@ export function Canvas() {
   const setWireframe = useWorkbench((state) => state.setWireframe);
   const selectedId = useWorkbench((state) => state.selectedNodeId);
   const selectNode = useWorkbench((state) => state.selectNode);
+  const removeNode = useWorkbench((state) => state.removeNode);
   const rename = useWorkbench((state) => state.rename);
   const setUseClient = useWorkbench((state) => state.setUseClient);
   const code = useComponentSource();
@@ -131,6 +133,9 @@ export function Canvas() {
   const stringProps = schema.propsInterface.filter(
     (field) => field.tsType === "string" && field.name !== "className",
   );
+  const selectedNode = selectedId ? findNode(schema.rootNode, selectedId) : null;
+  const canDeleteSelected = Boolean(selectedNode && selectedNode.id !== schema.rootNode.id);
+  const canvasEmpty = !schema.rootNode.children?.length;
 
   return (
     <Tabs defaultValue="preview" className="min-h-0 flex-1">
@@ -169,13 +174,25 @@ export function Canvas() {
           <Switch checked={wireframe} onCheckedChange={setWireframe} aria-label="Wireframe boundaries" />
         </label>
       </div>
-      <div className="flex gap-1 px-3 pt-2">
+      <div className="flex flex-wrap items-center gap-2 px-3 pt-2">
         <TabsList>
           <TabsTrigger value="preview">Live preview</TabsTrigger>
           <TabsTrigger value="code" data-testid="code-tab">
             TSX
           </TabsTrigger>
         </TabsList>
+        {canDeleteSelected && selectedNode ? (
+          <Button
+            size="lg"
+            variant="outline"
+            className="ml-auto"
+            onClick={() => removeNode(selectedNode.id)}
+            aria-label={`Delete ${nodeLabel(selectedNode)}`}
+          >
+            <Trash2 />
+            Delete
+          </Button>
+        ) : null}
       </div>
       <TabsContent value="preview" className="flex min-h-0 flex-1 flex-col">
         <div className={cn("min-h-0 flex-1 overflow-auto p-4 draft-surface", previewTheme === "dark" && "dark")}>
@@ -197,6 +214,11 @@ export function Canvas() {
               data-testid="file-input"
             />
             <SchemaRenderer node={schema.rootNode} runtime={runtime} isRoot />
+            {canvasEmpty ? (
+              <p className="mt-3 text-sm text-muted-foreground text-pretty">
+                Nothing placed yet. Add a layout or primitive from the palette.
+              </p>
+            ) : null}
           </div>
         </div>
         <div className="max-h-48 overflow-auto border-t border-border bg-card px-4 py-3">

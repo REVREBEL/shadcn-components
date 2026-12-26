@@ -13,15 +13,15 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
   const selectNode = useWorkbench((state) => state.selectNode);
   const moveSelected = useWorkbench((state) => state.moveSelected);
   const duplicateSelected = useWorkbench((state) => state.duplicateSelected);
-  const removeSelected = useWorkbench((state) => state.removeSelected);
+  const removeNode = useWorkbench((state) => state.removeNode);
   const insertPalette = useWorkbench((state) => state.insertPalette);
   const selected = selectedId === node.id;
   const rootId = useWorkbench((state) => state.active().rootNode.id);
 
   return (
-    <div>
+    <div className="min-w-0">
       <div
-        className={cn("rounded-md", selected && "bg-card shadow-lift")}
+        className={cn("min-w-0 rounded-md", selected && "bg-card shadow-lift")}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault();
@@ -32,15 +32,31 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
           selectNode(node.id);
         }}
       >
-        <button
-          type="button"
-          onClick={() => selectNode(node.id)}
-          className="flex min-h-11 w-full items-center gap-2 rounded-md px-2 text-left text-sm"
-          style={{ paddingLeft: `${depth + 0.5}rem` }}
-        >
-          <span className="w-16 shrink-0 text-xs tracking-wide text-muted-foreground uppercase">{node.kind}</span>
-          <span className="truncate">{nodeLabel(node)}</span>
-        </button>
+        <div className="flex min-w-0 items-center gap-1">
+          <button
+            type="button"
+            onClick={() => selectNode(node.id)}
+            className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-md px-2 text-left text-sm"
+            style={{ paddingLeft: `${depth + 0.5}rem` }}
+          >
+            <span className="w-16 shrink-0 truncate text-xs tracking-wide text-muted-foreground uppercase">{node.kind}</span>
+            <span className="truncate">{nodeLabel(node)}</span>
+          </button>
+          {node.id === rootId ? null : (
+            <Button
+              size="icon"
+              variant="ghost"
+              className="shrink-0"
+              aria-label={`Delete ${nodeLabel(node)}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                removeNode(node.id);
+              }}
+            >
+              <Trash2 />
+            </Button>
+          )}
+        </div>
         {selected ? (
           <div className="flex flex-wrap gap-1 px-2 pb-2">
             <Button size="icon" variant="ghost" aria-label="Move up" onClick={() => moveSelected("up")}>
@@ -64,15 +80,6 @@ function TreeRows({ node, depth }: { node: SchemaNode; depth: number }) {
             >
               <CopyPlus />
             </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              aria-label="Delete"
-              disabled={node.id === rootId}
-              onClick={removeSelected}
-            >
-              <Trash2 />
-            </Button>
           </div>
         ) : null}
       </div>
@@ -94,7 +101,7 @@ export function Sidebar() {
 
   return (
     <ScrollArea className="h-full">
-      <div className="flex flex-col gap-6 p-3">
+      <div className="flex min-w-0 flex-col gap-6 overflow-x-hidden p-3">
         <section className="flex flex-col gap-2">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Templates</h2>
@@ -151,9 +158,14 @@ export function Sidebar() {
           ))}
         </section>
 
-        <section className="flex flex-col gap-2">
+        <section className="flex min-w-0 flex-col gap-2">
           <h2 className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Outline</h2>
           <TreeRows node={root} depth={0} />
+          {root.children?.length ? null : (
+            <p className="px-2 text-sm text-muted-foreground text-pretty">
+              No placed components. Add a layout or primitive from the palette.
+            </p>
+          )}
         </section>
       </div>
     </ScrollArea>
