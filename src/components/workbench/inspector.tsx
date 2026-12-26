@@ -12,7 +12,7 @@ import { ICON_NAMES, IconByName } from "@/lib/icons";
 import { useWorkbench } from "@/lib/schema/store";
 import { findNode } from "@/lib/schema/tree";
 import type { NodeProps, Scale } from "@/lib/schema/types";
-import { REGISTERED_KINDS, SCALES } from "@/lib/schema/types";
+import { isTextStyleKind, REGISTERED_KINDS, SCALES } from "@/lib/schema/types";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -402,6 +402,80 @@ export function Inspector() {
                     onCheckedChange={(checked) => patch({ stackOnMobile: checked || undefined })}
                   />
                 </div>
+              </>
+            ) : null}
+            {isTextStyleKind(node.kind) ? (
+              <>
+                <Field label="Text align">
+                  <Input
+                    value={props.textAlign ?? ""}
+                    placeholder="left, right, center, or text-center"
+                    onChange={(event) => patch({ textAlign: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Font size">
+                  <Input
+                    value={props.fontSize ?? ""}
+                    placeholder="text-sm or 14px"
+                    onChange={(event) => patch({ fontSize: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Font weight">
+                  <Input
+                    value={props.fontWeight ?? ""}
+                    placeholder="font-semibold or 600"
+                    onChange={(event) => patch({ fontWeight: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Font family">
+                  <Input
+                    value={props.fontFamily ?? ""}
+                    placeholder="font-sans or Georgia, serif"
+                    onChange={(event) => patch({ fontFamily: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Letter spacing">
+                  <Input
+                    value={props.letterSpacing ?? ""}
+                    placeholder="tracking-wide or 0.04em"
+                    onChange={(event) => patch({ letterSpacing: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Top padding">
+                  <Input
+                    value={props.paddingTop ?? ""}
+                    placeholder="pt-2 or 8px"
+                    onChange={(event) => patch({ paddingTop: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Bottom padding">
+                  <Input
+                    value={props.paddingBottom ?? ""}
+                    placeholder="pb-2 or 8px"
+                    onChange={(event) => patch({ paddingBottom: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Left padding">
+                  <Input
+                    value={props.paddingLeft ?? ""}
+                    placeholder="pl-2 or 8px"
+                    onChange={(event) => patch({ paddingLeft: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Right padding">
+                  <Input
+                    value={props.paddingRight ?? ""}
+                    placeholder="pr-2 or 8px"
+                    onChange={(event) => patch({ paddingRight: event.target.value || undefined })}
+                  />
+                </Field>
+                <Field label="Color">
+                  <Input
+                    value={props.color ?? ""}
+                    placeholder="text-primary or #1f1f1f"
+                    onChange={(event) => patch({ color: event.target.value || undefined })}
+                  />
+                </Field>
               </>
             ) : null}
             {node.kind === "column" ? (

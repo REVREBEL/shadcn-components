@@ -140,6 +140,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Toaster, toast } from "@/components/ui/toast";
 import { Trace, TraceDescription, TraceLine, TraceTitle } from "@/components/ui/trace";
+import { nodeClassName } from "@/lib/schema/classes";
 import { optionList, REGISTERED_KINDS, type SchemaNode } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 
@@ -153,6 +154,7 @@ function Frame({
   wireframe,
   onSelect,
   className,
+  style,
   children,
 }: {
   node: SchemaNode;
@@ -160,6 +162,7 @@ function Frame({
   wireframe: boolean;
   onSelect: (event: MouseEvent) => void;
   className?: string;
+  style?: React.CSSProperties;
   children: ReactNode;
 }) {
   return (
@@ -168,10 +171,12 @@ function Frame({
       onClick={onSelect}
       className={cn(
         "min-w-0",
+        nodeClassName(node),
         className,
         wireframe && "relative outline outline-1 outline-dashed outline-primary/50",
         selected && "ring-2 ring-primary",
       )}
+      style={style}
     >
       {wireframe ? (
         <span className="pointer-events-none absolute top-1 left-1 z-10 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
@@ -196,11 +201,12 @@ export function renderRegistered(
   selected: boolean,
   wireframe: boolean,
   onSelect: (event: MouseEvent) => void,
+  style?: React.CSSProperties,
 ) {
   if (!isRegisteredKind(node.kind)) return null;
 
   const frame = (children: ReactNode, className?: string) => (
-    <Frame node={node} selected={selected} wireframe={wireframe} onSelect={onSelect} className={className}>
+    <Frame node={node} selected={selected} wireframe={wireframe} onSelect={onSelect} className={className} style={style}>
       {children}
       {kids}
     </Frame>

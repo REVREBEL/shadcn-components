@@ -1,4 +1,5 @@
 import {
+  canContain,
   CONTAINER_KINDS,
   NODE_KINDS,
   SCALES,
@@ -131,7 +132,7 @@ export function relocateNode(root: SchemaNode, id: string, parentId: string, ind
   const moving = findNode(root, id);
   const parent = findNode(root, parentId);
   const from = parentOf(root, id);
-  if (!moving || !parent || !from || !CONTAINER_KINDS.has(parent.kind) || holds(moving, parentId)) return root;
+  if (!moving || !parent || !from || !canContain(parent.kind, moving.kind) || holds(moving, parentId)) return root;
   let at = index;
   if (from.parentId === parentId && at != null && from.index < at) at -= 1;
   return insertNode(deleteNode(root, id), parentId, moving, at);
@@ -152,7 +153,7 @@ export function moveNode(root: SchemaNode, id: string, direction: "up" | "down" 
 
   if (direction === "nest") {
     const previous = siblings[found.index - 1];
-    if (!previous || !CONTAINER_KINDS.has(previous.kind)) return root;
+    if (!previous || !canContain(previous.kind, found.node.kind)) return root;
     const [item] = siblings.splice(found.index, 1);
     siblings[found.index - 1] = {
       ...previous,
@@ -431,6 +432,10 @@ export function normalizeNode(value: unknown): SchemaNode | null {
   if (typeof propsIn.databaseNotation === "string" && propsIn.databaseNotation.trim()) {
     props.databaseNotation = propsIn.databaseNotation.trim().slice(0, 240);
   }
+  for (const key of TEXT_STYLE_KEYS) {
+    const style = asStyleValue(propsIn[key]);
+    if (style) props[key] = style;
+  }
   if (propsIn.checked === true) props.checked = true;
   if (typeof propsIn.value === "number" && Number.isFinite(propsIn.value)) {
     props.value = Math.max(0, Math.min(100, Math.round(propsIn.value)));
@@ -448,4 +453,39 @@ export function normalizeNode(value: unknown): SchemaNode | null {
 
 export function nodeLabel(node: SchemaNode) {
   return node.props.label || node.props.text || node.props.title || node.props.placeholder || node.kind;
+}
+
+const TEXT_STYLE_KEYS = [
+  "textAlign",
+  "fontSize",
+  "fontWeight",
+  "fontFamily",
+  "letterSpacing",
+  "paddingTop",
+  "paddingBottom",
+  "paddingLeft",
+  "paddingRight",
+  "color",
+] as const;
+
+function asStyleValue(value: unknown) {
+  if (typeof value !== "string") return undefined;
+  const cleaned = value.replace(/[<>{};]/g, "").trim().slice(0, 80);
+  return cleaned || undefined;
+}
+
+export function placeTarget(root: SchemaNode, targetId: string, childKind: NodeKind): { parentId: string; index?: number } {
+  const target = findNode(root, targetId);
+  if (target && canContain(target.kind, childKind)) return { parentId: target.id };
+  let current = targetId;
+  while (current) {
+    const parent = parentOf(root, current);
+    if (!parent) return { parentId: root.id };
+    const parentNode = findNode(root, parent.parentId);
+    if (parentNode && canContain(parentNode.kind, childKind)) {
+      return { parentId: parent.parentId, index: parent.index + 1 };
+    }
+    current = parent.parentId;
+  }
+  return { parentId: root.id };
 }

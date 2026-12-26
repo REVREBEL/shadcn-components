@@ -1,9 +1,9 @@
 import { tablerExportName } from "../icons";
-import { nodeClassName } from "./classes";
+import { nodeClassName, nodeStyle } from "./classes";
 import { SAMPLE_ASSETS } from "./sample-assets";
 import { analyze, resolveSchema } from "./tree";
 import { emitRegistered, isAssetDialog, registeredImportLines } from "./registered-serialize";
-import { optionList, type ComponentSchema, type PropField, type SchemaNode } from "./types";
+import { isInputSlot, optionList, type ComponentSchema, type PropField, type SchemaNode } from "./types";
 
 const SHADCN: Record<string, string> = {
   button: "button",
@@ -101,6 +101,19 @@ function classAttr(node: SchemaNode, isRoot: boolean, parentKind?: SchemaNode["k
   return ` className=${jsString(value)}`;
 }
 
+function styleAttr(node: SchemaNode) {
+  const style = nodeStyle(node);
+  if (!style) return "";
+  const body = Object.entries(style)
+    .map(([key, value]) => `${key}: ${jsString(String(value))}`)
+    .join(", ");
+  return ` style={{ ${body} }}`;
+}
+
+function controlId(node: SchemaNode) {
+  return node.children?.some((child) => child.kind === "label") ? ` id=${jsString(node.id)}` : "";
+}
+
 function disabledExpr(node: SchemaNode) {
   if (node.props.disableWhen === "empty") return "disabled={!active}";
   if (node.props.disableWhen === "filled") return "disabled={Boolean(active)}";
@@ -126,9 +139,9 @@ function attrs(parts: string[]) {
   return parts.filter(Boolean).map((part) => `\n${part}`).join("");
 }
 
-function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?: SchemaNode["kind"]): string {
+function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?: SchemaNode["kind"], parentId?: string): string {
   const pad = "  ".repeat(level);
-  const inner = (node.children ?? []).map((child) => emitNode(child, level + 1, false, node.kind)).join("\n");
+  const inner = (node.children ?? []).map((child) => emitNode(child, level + 1, false, node.kind, node.id)).join("\n");
   const hidden =
     node.props.hideWhen === "empty" ? "active" : node.props.hideWhen === "filled" ? "!active" : "";
 
@@ -147,15 +160,15 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
     let body = fallback;
     if (node.props.role === "filename") body = `{fileName ?? ${jsString(node.props.text ?? "No icon selected")}}`;
     else if (node.props.bind) body = `{${ident(node.props.bind)} ?? ${jsString(node.props.text ?? "")}}`;
-    jsx = `${pad}<p${classAttr(node, false)}>${body}</p>`;
+    jsx = `${pad}<p${classAttr(node, false)}${styleAttr(node)}>${body}</p>`;
   } else if (node.kind === "badge") {
     const variant = node.props.variant && node.props.variant !== "default" ? ` variant=${jsString(node.props.variant)}` : "";
     let body = jsxText(node.props.text ?? "");
     if (node.props.role === "meta") body = "{meta}";
     else if (node.props.bind) body = `{${ident(node.props.bind)} ?? ${jsString(node.props.text ?? "")}}`;
-    jsx = `${pad}<Badge${variant}>${body}</Badge>`;
+    jsx = `${pad}<Badge${variant}${classAttr(node, false)}${styleAttr(node)}>${body}</Badge>`;
     if (node.props.role === "meta") {
-      jsx = `${pad}{active && meta ? (\n${pad}  <Badge${variant}>{meta}</Badge>\n${pad}) : null}`;
+      jsx = `${pad}{active && meta ? (\n${pad}  <Badge${variant}${classAttr(node, false)}${styleAttr(node)}>{meta}</Badge>\n${pad}) : null}`;
     }
   } else if (node.kind === "avatar") {
     const icon = tablerExportName(node.props.icon || "ImageIcon");
@@ -179,32 +192,33 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
     jsx = `${pad}<Button${buttonAttrs}\n${pad}>${icon}${label}\n${pad}</Button>`;
   } else if (node.kind === "input") {
     if (node.props.role === "search") {
-      jsx = `${pad}<Input\n${pad}  value={query}\n${pad}  onChange={(event) => setQuery(event.target.value)}\n${pad}  placeholder=${jsString(node.props.placeholder ?? "Search")}\n${pad}  aria-label=${jsString(node.props.placeholder ?? "Search")}\n${pad}/>`;
+      jsx = `${pad}<Input${controlId(node)}\n${pad}  value={query}\n${pad}  onChange={(event) => setQuery(event.target.value)}\n${pad}  placeholder=${jsString(node.props.placeholder ?? "Search")}\n${pad}  aria-label=${jsString(node.props.placeholder ?? "Search")}\n${pad}/>`;
     } else {
-      jsx = `${pad}<Input placeholder=${jsString(node.props.placeholder ?? "")} />`;
+      jsx = `${pad}<Input${controlId(node)} placeholder=${jsString(node.props.placeholder ?? "")} />`;
     }
   } else if (node.kind === "scroll-area") {
     jsx = `${pad}<ScrollArea${classAttr(node, false)}>\n${inner}\n${pad}</ScrollArea>`;
   } else if (node.kind === "dialog") {
-    const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false, node.kind)).join("\n");
+    const dialogChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false, node.kind, node.id)).join("\n");
     if (isAssetDialog(node)) {
       jsx = `${pad}<Dialog open={dialogOpen} onOpenChange={setDialogOpen}>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Choose")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
     } else {
       jsx = `${pad}<Dialog>\n${pad}  <DialogTrigger asChild>\n${pad}    <Button variant="outline">${jsxText(node.props.label || "Open dialog")}</Button>\n${pad}  </DialogTrigger>\n${pad}  <DialogContent>\n${pad}    <DialogHeader>\n${pad}      <DialogTitle>${jsxText(node.props.title ?? "Dialog")}</DialogTitle>\n${pad}    </DialogHeader>\n${dialogChildren}\n${pad}  </DialogContent>\n${pad}</Dialog>`;
     }
   } else if (node.kind === "label") {
-    jsx = `${pad}<Label>${jsxText(node.props.text ?? "Label")}</Label>`;
+    const htmlFor = parentId && parentKind && isInputSlot(parentKind) ? ` htmlFor=${jsString(parentId)}` : "";
+    jsx = `${pad}<Label${htmlFor}${classAttr(node, false)}${styleAttr(node)}>${jsxText(node.props.text ?? "Label")}</Label>`;
   } else if (node.kind === "textarea") {
-    jsx = `${pad}<Textarea placeholder=${jsString(node.props.placeholder ?? "")}${classAttr(node, false)} />`;
+    jsx = `${pad}<Textarea${controlId(node)} placeholder=${jsString(node.props.placeholder ?? "")}${classAttr(node, false)} />`;
   } else if (node.kind === "select") {
     const options = optionList(node.props.text, ["Design", "Code", "Ship"]);
     const items = options
       .map((option) => `${pad}    <SelectItem value=${jsString(option)}>${jsxText(option)}</SelectItem>`)
       .join("\n");
-    jsx = `${pad}<Select defaultValue=${jsString(options[0] ?? "")}>\n${pad}  <SelectTrigger aria-label=${jsString(node.props.placeholder || "Select")}>\n${pad}    <SelectValue placeholder=${jsString(node.props.placeholder || "Choose")} />\n${pad}  </SelectTrigger>\n${pad}  <SelectContent>\n${items}\n${pad}  </SelectContent>\n${pad}</Select>`;
+    jsx = `${pad}<Select defaultValue=${jsString(options[0] ?? "")}>\n${pad}  <SelectTrigger${controlId(node)} aria-label=${jsString(node.props.placeholder || "Select")}>\n${pad}    <SelectValue placeholder=${jsString(node.props.placeholder || "Choose")} />\n${pad}  </SelectTrigger>\n${pad}  <SelectContent>\n${items}\n${pad}  </SelectContent>\n${pad}</Select>`;
   } else if (node.kind === "combobox") {
     const options = optionList(node.props.text, ["Design", "Code", "Ship"]);
-    jsx = `${pad}<Combobox items={${JSON.stringify(options)}}>\n${pad}  <ComboboxInput placeholder=${jsString(node.props.placeholder || "Search")} />\n${pad}  <ComboboxContent>\n${pad}    <ComboboxEmpty>No results.</ComboboxEmpty>\n${pad}    <ComboboxList>\n${pad}      {(item) => (\n${pad}        <ComboboxItem key={item} value={item}>\n${pad}          {item}\n${pad}        </ComboboxItem>\n${pad}      )}\n${pad}    </ComboboxList>\n${pad}  </ComboboxContent>\n${pad}</Combobox>`;
+    jsx = `${pad}<Combobox items={${JSON.stringify(options)}}>\n${pad}  <ComboboxInput${controlId(node)} placeholder=${jsString(node.props.placeholder || "Search")} />\n${pad}  <ComboboxContent>\n${pad}    <ComboboxEmpty>No results.</ComboboxEmpty>\n${pad}    <ComboboxList>\n${pad}      {(item) => (\n${pad}        <ComboboxItem key={item} value={item}>\n${pad}          {item}\n${pad}        </ComboboxItem>\n${pad}      )}\n${pad}    </ComboboxList>\n${pad}  </ComboboxContent>\n${pad}</Combobox>`;
   } else if (node.kind === "switch") {
     jsx = `${pad}<label className="flex items-center gap-2 text-sm">\n${pad}  <Switch${node.props.checked ? " defaultChecked" : ""} />\n${pad}  ${jsxText(node.props.label || "Switch")}\n${pad}</label>`;
   } else if (node.kind === "toggle") {
@@ -216,7 +230,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
       .join("\n");
     jsx = `${pad}<ToggleGroup defaultValue={[${jsString(options[0] ?? "")}]}>\n${items}\n${pad}</ToggleGroup>`;
   } else if (node.kind === "input-group") {
-    jsx = `${pad}<InputGroup>\n${pad}  <InputGroupAddon>\n${pad}    <InputGroupText>${jsxText(node.props.label || "https://")}</InputGroupText>\n${pad}  </InputGroupAddon>\n${pad}  <InputGroupInput placeholder=${jsString(node.props.placeholder || "")} />\n${pad}</InputGroup>`;
+    jsx = `${pad}<InputGroup>\n${pad}  <InputGroupAddon>\n${pad}    <InputGroupText>${jsxText(node.props.label || "https://")}</InputGroupText>\n${pad}  </InputGroupAddon>\n${pad}  <InputGroupInput${controlId(node)} placeholder=${jsString(node.props.placeholder || "")} />\n${pad}</InputGroup>`;
   } else if (node.kind === "calendar") {
     jsx = `${pad}<Calendar mode="single" />`;
   } else if (node.kind === "progress") {
@@ -242,7 +256,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
     const panels = labels
       .map((label, index) => {
         const child = node.children?.[index];
-        const body = child ? `\n${emitNode(child, level + 2, false, node.kind)}\n${pad}  ` : jsxText(label);
+        const body = child ? `\n${emitNode(child, level + 2, false, node.kind, node.id)}\n${pad}  ` : jsxText(label);
         return `${pad}  <TabsContent value=${jsString(String(index))}>${body}</TabsContent>`;
       })
       .join("\n");
@@ -252,7 +266,7 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
     const items = options.map((option) => `${pad}    <DropdownMenuItem>${jsxText(option)}</DropdownMenuItem>`).join("\n");
     jsx = `${pad}<DropdownMenu>\n${pad}  <DropdownMenuTrigger>${jsxText(node.props.label || "Open menu")}</DropdownMenuTrigger>\n${pad}  <DropdownMenuContent>\n${items}\n${pad}  </DropdownMenuContent>\n${pad}</DropdownMenu>`;
   } else if (node.kind === "popover") {
-    const popoverChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false, node.kind)).join("\n");
+    const popoverChildren = (node.children ?? []).map((child) => emitNode(child, level + 2, false, node.kind, node.id)).join("\n");
     jsx = `${pad}<Popover>\n${pad}  <PopoverTrigger>${jsxText(node.props.label || "Open panel")}</PopoverTrigger>\n${pad}  <PopoverContent>\n${pad}    <PopoverHeader>\n${pad}      <PopoverTitle>${jsxText(node.props.title || "Details")}</PopoverTitle>\n${pad}    </PopoverHeader>\n${popoverChildren}\n${pad}  </PopoverContent>\n${pad}</Popover>`;
   } else if (node.kind === "tooltip") {
     jsx = `${pad}<TooltipProvider>\n${pad}  <Tooltip>\n${pad}    <TooltipTrigger>${jsxText(node.props.label || "Hover me")}</TooltipTrigger>\n${pad}    <TooltipContent>${jsxText(node.props.text || "More information")}</TooltipContent>\n${pad}  </Tooltip>\n${pad}</TooltipProvider>`;
@@ -261,6 +275,19 @@ function emitNode(node: SchemaNode, level: number, isRoot: boolean, parentKind?:
   }
 
   if (!jsx) jsx = emitRegistered(node, pad) ?? `${pad}<div />`;
+  if (isInputSlot(node.kind)) {
+    const labels = (node.children ?? []).filter((child) => child.kind === "label");
+    if (labels.length) {
+      if (node.kind === "native-select") jsx = jsx.replace("<NativeSelect", `<NativeSelect${controlId(node)}`);
+      if (node.kind === "input-otp") jsx = jsx.replace("<InputOTP", `<InputOTP${controlId(node)}`);
+      const labelJsx = labels.map((child) => emitNode(child, level + 1, false, node.kind, node.id)).join("\n");
+      const control = jsx
+        .split("\n")
+        .map((line) => (line ? `  ${line}` : line))
+        .join("\n");
+      jsx = `${pad}<div className="grid w-full gap-1.5">\n${labelJsx}\n${control}\n${pad}</div>`;
+    }
+  }
   const notation = node.props.databaseNotation?.replace(/\*\//g, "* /").replace(/\s+/g, " ").trim();
   if (notation) jsx = `${pad}{/* Database notation: ${notation} */}\n${jsx}`;
   if (!hidden || node.props.role === "meta") return jsx;

@@ -9,11 +9,12 @@ import {
   moveNode,
   relocateNode,
   normalizeNode,
+  placeTarget,
   parentOf,
   patchNode,
   resolveSchema,
 } from "./tree";
-import { isContainer, type ComponentSchema, type NodeKind, type NodeProps, type PropField, type SchemaNode } from "./types";
+import { paletteKind, type ComponentSchema, type NodeKind, type NodeProps, type PropField, type SchemaNode } from "./types";
 
 const STORAGE_KEY = "stencil.workbench.v1";
 
@@ -149,12 +150,10 @@ export const useWorkbench = create<WorkbenchState>((set, get) => ({
       const selectedId = get().selectedNodeId;
       const selected = selectedId ? findNode(schema.rootNode, selectedId) : null;
       const located = selectedId ? parentOf(schema.rootNode, selectedId) : null;
-      let target =
-        explicitParent ??
-        (selected && isContainer(selected.kind) ? selected.id : located?.parentId ?? schema.rootNode.id);
-      let index =
-        explicitIndex ??
-        (explicitParent || (selected && isContainer(selected.kind)) ? undefined : located ? located.index + 1 : undefined);
+      const childKind = paletteKind(key) ?? created[0]?.kind ?? "text";
+      const spot = selectedId ? placeTarget(schema.rootNode, selectedId, childKind) : { parentId: schema.rootNode.id };
+      let target = explicitParent ?? spot.parentId;
+      let index = explicitIndex ?? (explicitParent ? undefined : spot.index);
       // A second Column beside a column that already sits in a row joins that row.
       if (
         explicitParent == null &&

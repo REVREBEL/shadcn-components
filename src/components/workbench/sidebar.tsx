@@ -12,9 +12,9 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { IconByName } from "@/lib/icons";
 import { PALETTE, PALETTE_GROUPS } from "@/lib/schema/palette";
 import { isStarter, useWorkbench } from "@/lib/schema/store";
-import { nodeLabel } from "@/lib/schema/tree";
+import { findNode, nodeLabel, placeTarget } from "@/lib/schema/tree";
 import { beginNodeDrag, draggedNodeId, isNodeDrag } from "@/components/workbench/node-drag";
-import { isContainer, type SchemaNode } from "@/lib/schema/types";
+import { paletteKind, type SchemaNode } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
@@ -41,18 +41,19 @@ function TreeRows({ node, depth, parentId, index }: { node: SchemaNode; depth: n
           event.preventDefault();
           event.stopPropagation();
           const moved = draggedNodeId(event.dataTransfer);
+          const root = useWorkbench.getState().active().rootNode;
           if (moved) {
             if (moved === node.id) return;
-            if (isContainer(node.kind)) relocateNode(moved, node.id);
-            else if (parentId != null && index != null) relocateNode(moved, parentId, index + 1);
-            else relocateNode(moved, node.id);
+            const moving = findNode(root, moved);
+            if (!moving) return;
+            const spot = placeTarget(root, node.id, moving.kind);
+            relocateNode(moved, spot.parentId, spot.index);
             return;
           }
           const key = event.dataTransfer.getData("text/plain");
           if (!key) return;
-          if (isContainer(node.kind)) insertPalette(key, node.id);
-          else if (parentId != null && index != null) insertPalette(key, parentId, index + 1);
-          else insertPalette(key);
+          const spot = placeTarget(root, node.id, paletteKind(key) ?? "text");
+          insertPalette(key, spot.parentId, spot.index);
           selectNode(node.id);
         }}
       >

@@ -1,4 +1,5 @@
-import type { Scale, SchemaNode } from "./types";
+import { isTextStyleKind, type NodeProps, type Scale, type SchemaNode } from "./types";
+import type { CSSProperties } from "react";
 
 const GAP: Record<Scale, string> = {
   0: "gap-0",
@@ -97,6 +98,8 @@ export function nodeClassName(node: SchemaNode, parentKind?: SchemaNode["kind"])
   if (node.kind === "text" && p.role === "description") classes.push("max-w-sm text-sm text-muted-foreground text-pretty");
   if (node.kind === "text" && p.role === "filename") classes.push("truncate text-sm font-medium text-foreground");
   if (node.kind === "text" && (!p.role || p.role === "none")) classes.push("text-sm text-foreground");
+  if (isTextStyleKind(node.kind)) classes.push(...textStyleClasses(p));
+  if (node.kind === "label") classes.push(p.textAlign ? "w-full" : "w-fit");
   if (node.kind === "scroll-area") classes.push("h-64 w-full");
   if (node.kind === "avatar") {
     classes.push(p.size === "sm" ? "size-8" : p.size === "lg" ? "size-16" : "size-10");
@@ -119,4 +122,81 @@ export function nodeClassName(node: SchemaNode, parentKind?: SchemaNode["kind"])
     classes.push("w-full min-w-0");
   }
   return classes.join(" ");
+}
+
+function tokenOrValue(value: string | undefined) {
+  return value?.trim() ?? "";
+}
+
+function looksLikeClass(value: string, prefixes: string[]) {
+  return prefixes.some((prefix) => value === prefix || value.startsWith(`${prefix}-`) || value.startsWith(`${prefix}:`));
+}
+
+function cssLength(value: string) {
+  return /^-?\d+(\.\d+)?$/.test(value) ? `${value}px` : value;
+}
+
+export function textStyleClasses(props: NodeProps): string[] {
+  const classes: string[] = [];
+  const align = tokenOrValue(props.textAlign);
+  if (align === "left" || align === "right" || align === "center" || align === "justify") classes.push(`text-${align}`);
+  else if (looksLikeClass(align, ["text"])) classes.push(align);
+
+  const size = tokenOrValue(props.fontSize);
+  if (looksLikeClass(size, ["text"])) classes.push(size);
+
+  const weight = tokenOrValue(props.fontWeight);
+  if (looksLikeClass(weight, ["font"])) classes.push(weight);
+
+  const family = tokenOrValue(props.fontFamily);
+  if (looksLikeClass(family, ["font"]) && !family.includes(",")) classes.push(family);
+
+  const tracking = tokenOrValue(props.letterSpacing);
+  if (looksLikeClass(tracking, ["tracking"])) classes.push(tracking);
+
+  const pads: [string | undefined, string][] = [
+    [props.paddingTop, "pt"],
+    [props.paddingBottom, "pb"],
+    [props.paddingLeft, "pl"],
+    [props.paddingRight, "pr"],
+  ];
+  for (const [raw, prefix] of pads) {
+    const value = tokenOrValue(raw);
+    if (looksLikeClass(value, [prefix, "p"])) classes.push(value);
+  }
+
+  const color = tokenOrValue(props.color);
+  if (looksLikeClass(color, ["text"])) classes.push(color);
+  return classes;
+}
+
+export function nodeStyle(node: SchemaNode): CSSProperties | undefined {
+  if (!isTextStyleKind(node.kind)) return undefined;
+  const p = node.props;
+  const style: CSSProperties = {};
+  const align = tokenOrValue(p.textAlign);
+  if (align && align !== "left" && align !== "right" && align !== "center" && align !== "justify" && !looksLikeClass(align, ["text"])) {
+    style.textAlign = align as CSSProperties["textAlign"];
+  }
+  const size = tokenOrValue(p.fontSize);
+  if (size && !looksLikeClass(size, ["text"])) style.fontSize = cssLength(size);
+  const weight = tokenOrValue(p.fontWeight);
+  if (weight && !looksLikeClass(weight, ["font"])) style.fontWeight = weight;
+  const family = tokenOrValue(p.fontFamily);
+  if (family && !(looksLikeClass(family, ["font"]) && !family.includes(","))) style.fontFamily = family;
+  const tracking = tokenOrValue(p.letterSpacing);
+  if (tracking && !looksLikeClass(tracking, ["tracking"])) style.letterSpacing = cssLength(tracking);
+  const padMap = [
+    ["paddingTop", p.paddingTop, "pt"],
+    ["paddingBottom", p.paddingBottom, "pb"],
+    ["paddingLeft", p.paddingLeft, "pl"],
+    ["paddingRight", p.paddingRight, "pr"],
+  ] as const;
+  for (const [cssKey, raw, prefix] of padMap) {
+    const value = tokenOrValue(raw);
+    if (value && !looksLikeClass(value, [prefix, "p"])) style[cssKey] = cssLength(value);
+  }
+  const color = tokenOrValue(p.color);
+  if (color && !looksLikeClass(color, ["text"])) style.color = color;
+  return Object.keys(style).length ? style : undefined;
 }

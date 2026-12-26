@@ -41,9 +41,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Toggle } from "@/components/ui/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { nodeClassName } from "@/lib/schema/classes";
+import { nodeClassName, nodeStyle } from "@/lib/schema/classes";
 import { filterAssets } from "@/lib/schema/sample-assets";
-import { optionList, type AssetItem, type NodeProps, type SchemaNode } from "@/lib/schema/types";
+import { isInputSlot, optionList, type AssetItem, type NodeProps, type SchemaNode } from "@/lib/schema/types";
 import { IconByName } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { renderRegistered } from "./registered";
@@ -66,6 +66,7 @@ export interface Runtime {
   onAction: (actionId: string) => void;
   assets: AssetItem[];
   parentKind?: SchemaNode["kind"];
+  parentId?: string;
 }
 
 function hidden(node: SchemaNode, active: string | null) {
@@ -140,12 +141,46 @@ function badgeVariant(variant: NodeProps["variant"]): "default" | "secondary" | 
   return "secondary";
 }
 
+function labelSlot(node: SchemaNode, runtime: Runtime, control: ReactNode) {
+  const labels = node.children?.filter((child) => child.kind === "label") ?? [];
+  return (
+    <div
+      data-node-id={node.id}
+      onClick={(event) => select(event, node, runtime)}
+      className={cn(
+        "grid w-full min-w-0 gap-1.5",
+        runtime.selectedId === node.id && "rounded-md ring-2 ring-primary",
+      )}
+    >
+      {labels.length ? (
+        labels.map((child) => (
+          <SchemaRenderer key={child.id} node={child} runtime={{ ...runtime, parentKind: node.kind, parentId: node.id }} />
+        ))
+      ) : (
+        <span className="flex min-h-8 items-center rounded-md border border-dashed border-border px-2 text-xs text-muted-foreground">
+          Label
+        </span>
+      )}
+      {control}
+    </div>
+  );
+}
+
 export function SchemaRenderer({ node, runtime, isRoot = false }: { node: SchemaNode; runtime: Runtime; isRoot?: boolean }) {
+  const rendered = renderSchemaNode(node, runtime, isRoot);
+  if (!rendered || !isInputSlot(node.kind)) return rendered;
+  return labelSlot(node, runtime, rendered);
+}
+
+function renderSchemaNode(node: SchemaNode, runtime: Runtime, isRoot: boolean) {
   if (hidden(node, runtime.active) && node.props.role !== "meta") return null;
   const className = cn(nodeClassName(node, runtime.parentKind), isRoot && runtime.propValues.className);
-  const kids = node.children?.map((child) => (
-    <SchemaRenderer key={child.id} node={child} runtime={{ ...runtime, parentKind: node.kind }} />
-  ));
+  const style = nodeStyle(node);
+  const kids = isInputSlot(node.kind)
+    ? undefined
+    : node.children?.map((child) => (
+        <SchemaRenderer key={child.id} node={child} runtime={{ ...runtime, parentKind: node.kind, parentId: node.id }} />
+      ));
 
   if (node.kind === "row" || node.kind === "column" || node.kind === "grid") {
     const empty = !node.children?.length;
@@ -193,6 +228,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
         data-node-id={node.id}
         onClick={(event) => select(event, node, runtime)}
         className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary")}
+        style={style}
       >
         {boundText(node, runtime)}
       </p>
@@ -207,7 +243,8 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
         data-node-id={node.id}
         variant={badgeVariant(node.props.variant)}
         onClick={(event) => select(event, node, runtime)}
-        className={cn(runtime.selectedId === node.id && "ring-2 ring-primary")}
+        className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary")}
+        style={style}
       >
         {text}
       </Badge>
@@ -259,6 +296,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
           onChange={(event) => runtime.setQuery(event.target.value)}
           placeholder={node.props.placeholder ?? "Search"}
           aria-label={node.props.placeholder ?? "Search"}
+          id={node.id}
           className={cn(runtime.selectedId === node.id && "ring-2 ring-primary")}
         />
       );
@@ -269,6 +307,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
         onClick={(event) => select(event, node, runtime)}
         placeholder={node.props.placeholder}
         aria-label={node.props.placeholder || "Input"}
+        id={node.id}
       />
     );
   }
@@ -358,8 +397,13 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
     return (
       <Label
         data-node-id={node.id}
-        onClick={(event) => select(event, node, runtime)}
-        className={cn(runtime.selectedId === node.id && "ring-2 ring-primary")}
+        htmlFor={runtime.parentKind && isInputSlot(runtime.parentKind) ? runtime.parentId : undefined}
+        onClick={(event) => {
+          event.preventDefault();
+          select(event, node, runtime);
+        }}
+        className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary")}
+        style={style}
       >
         {node.props.text || "Label"}
       </Label>
@@ -373,6 +417,7 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
         onClick={(event) => select(event, node, runtime)}
         placeholder={node.props.placeholder}
         aria-label={node.props.placeholder || "Textarea"}
+        id={node.id}
         className={cn(className, runtime.selectedId === node.id && "ring-2 ring-primary")}
       />
     );
@@ -589,10 +634,11 @@ export function SchemaRenderer({ node, runtime, isRoot = false }: { node: Schema
 
   const registered = renderRegistered(
     node,
-    kids,
+    kids ?? null,
     runtime.selectedId === node.id,
     runtime.wireframe,
     (event) => select(event, node, runtime),
+    style,
   );
   if (registered) return registered;
 

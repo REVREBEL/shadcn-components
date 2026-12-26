@@ -117,6 +117,16 @@ export interface NodeProps {
   checked?: boolean;
   value?: number;
   databaseNotation?: string;
+  textAlign?: string;
+  fontSize?: string;
+  fontWeight?: string;
+  fontFamily?: string;
+  letterSpacing?: string;
+  paddingTop?: string;
+  paddingBottom?: string;
+  paddingLeft?: string;
+  paddingRight?: string;
+  color?: string;
 }
 
 export interface SchemaNode {
@@ -306,4 +316,34 @@ export const SCALES: Scale[] = [0, 1, 2, 3, 4, 5, 6, 8];
 
 export function isContainer(kind: NodeKind) {
   return CONTAINER_KINDS.has(kind);
+}
+
+export const INPUT_SLOT_KINDS = new Set<NodeKind>([
+  "input",
+  "textarea",
+  "select",
+  "combobox",
+  "input-group",
+  "native-select",
+  "input-otp",
+]);
+
+export const TEXT_STYLE_KINDS = new Set<NodeKind>(["text", "label", "badge", "kbd", "marker"]);
+
+export function isInputSlot(kind: NodeKind) {
+  return INPUT_SLOT_KINDS.has(kind);
+}
+
+export function isTextStyleKind(kind: NodeKind) {
+  return TEXT_STYLE_KINDS.has(kind);
+}
+
+export function canContain(parent: NodeKind, child: NodeKind) {
+  if (CONTAINER_KINDS.has(parent)) return true;
+  return INPUT_SLOT_KINDS.has(parent) && child === "label";
+}
+
+export function paletteKind(key: string): NodeKind | null {
+  if (key === "dialog-picker" || key === "file-trigger") return "button";
+  return NODE_KINDS.includes(key as NodeKind) ? (key as NodeKind) : null;
 }

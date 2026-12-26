@@ -19,8 +19,8 @@ import { SAMPLE_ASSETS } from "@/lib/schema/sample-assets";
 import { dependencyCommand, serializeToTsx } from "@/lib/schema/serialize";
 import { useWorkbench, type Viewport } from "@/lib/schema/store";
 import { beginNodeDrag, draggedNodeId, isNodeDrag } from "@/components/workbench/node-drag";
-import { findNode, nodeLabel, parentOf } from "@/lib/schema/tree";
-import { isContainer, type AssetItem } from "@/lib/schema/types";
+import { findNode, nodeLabel, parentOf, placeTarget } from "@/lib/schema/tree";
+import { isContainer, isInputSlot, paletteKind, type AssetItem } from "@/lib/schema/types";
 import { cn } from "@/lib/utils";
 
 const VIEWPORTS: { id: Viewport; label: string; icon: TablerIcon }[] = [
@@ -260,21 +260,16 @@ export function Canvas() {
               const moved = draggedNodeId(event.dataTransfer);
               if (moved) {
                 if (moved === node.id) return;
-                if (isContainer(node.kind)) relocateNode(moved, node.id);
-                else {
-                  const parent = parentOf(schema.rootNode, node.id);
-                  relocateNode(moved, parent?.parentId ?? schema.rootNode.id, parent ? parent.index + 1 : undefined);
-                }
+                const moving = findNode(schema.rootNode, moved);
+                if (!moving) return;
+                const spot = placeTarget(schema.rootNode, node.id, moving.kind);
+                relocateNode(moved, spot.parentId, spot.index);
                 return;
               }
               const key = event.dataTransfer.getData("text/plain");
               if (!key) return;
-              if (isContainer(node.kind)) {
-                insertPalette(key, node.id);
-              } else {
-                const parent = parentOf(schema.rootNode, node.id);
-                insertPalette(key, parent?.parentId ?? schema.rootNode.id, parent ? parent.index + 1 : undefined);
-              }
+              const spot = placeTarget(schema.rootNode, node.id, paletteKind(key) ?? "text");
+              insertPalette(key, spot.parentId, spot.index);
               selectNode(node.id);
             }}
           >
@@ -296,13 +291,18 @@ export function Canvas() {
                   : " Select the parent in the outline to place something beside it."}
               </p>
             ) : null}
+            {selectedNode && isInputSlot(selectedNode.kind) ? (
+              <p className="mt-3 text-xs text-muted-foreground text-pretty">
+                Drop a label on this input, or click Label, to fill its label slot.
+              </p>
+            ) : null}
             {canvasEmpty ? (
               <p className="mt-3 text-sm text-muted-foreground text-pretty">
                 Nothing placed yet. Add a layout or primitive from the palette.
               </p>
             ) : (
               <p className="mt-3 text-xs text-muted-foreground text-pretty">
-                Drag a placed component onto another spot to move it. Drop it on a row, column, or card to put it inside.
+                Drag a placed component onto another spot to move it. Drop it on a row, column, or card to put it inside. Drop a label on an input to caption it.
               </p>
             )}
           </div>

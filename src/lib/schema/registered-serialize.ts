@@ -1,3 +1,4 @@
+import { nodeClassName, nodeStyle } from "./classes";
 import { optionList, REGISTERED_KINDS, type SchemaNode } from "./types";
 
 function jsString(value: string) {
@@ -79,6 +80,18 @@ export function registeredImportLines(primitives: string[]) {
   return lines;
 }
 
+function textAttrs(node: SchemaNode) {
+  const className = nodeClassName(node);
+  const style = nodeStyle(node);
+  const classAttr = className ? ` className=${jsString(className)}` : "";
+  const styleAttr = style
+    ? ` style={{ ${Object.entries(style)
+        .map(([key, value]) => `${key}: ${jsString(String(value))}`)
+        .join(", ")} }}`
+    : "";
+  return `${classAttr}${styleAttr}`;
+}
+
 export function emitRegistered(node: SchemaNode, pad: string): string | null {
   if (!REGISTERED_KINDS.has(node.kind)) return null;
   const options = optionList(node.props.text, []);
@@ -154,9 +167,9 @@ export function emitRegistered(node: SchemaNode, pad: string): string | null {
     case "item":
       return `${pad}<Item variant="outline">\n${pad}  <ItemContent>\n${pad}    <ItemTitle>${jsxText(node.props.title || "Design review")}</ItemTitle>\n${pad}    <ItemDescription>${jsxText(node.props.text || "Tomorrow at 10:00")}</ItemDescription>\n${pad}  </ItemContent>\n${pad}</Item>`;
     case "kbd":
-      return `${pad}<Kbd>${jsxText(node.props.text || "⌘K")}</Kbd>`;
+      return `${pad}<Kbd${textAttrs(node)}>${jsxText(node.props.text || "⌘K")}</Kbd>`;
     case "marker":
-      return `${pad}<Marker variant="separator">\n${pad}  <MarkerContent>${jsxText(node.props.text || "Today")}</MarkerContent>\n${pad}</Marker>`;
+      return `${pad}<Marker variant="separator"${textAttrs(node)}>\n${pad}  <MarkerContent>${jsxText(node.props.text || "Today")}</MarkerContent>\n${pad}</Marker>`;
     case "menubar": {
       const menus = list(["File", "Edit", "View"])
         .map(
